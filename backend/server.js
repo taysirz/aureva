@@ -434,6 +434,25 @@ function sendAIError(res, error, fallback='AURÉVA Powerhouse could not complete
   }
   return send(res, Number(error?.status) || 502, { ok:false, error:raw || fallback });
 }
+function isComplexPlanningInput(input) {
+  const value = input && typeof input === 'object' ? input : {};
+  const snapshot = value.snapshot && typeof value.snapshot === 'object' ? value.snapshot : {};
+  const activity = snapshot.activity && typeof snapshot.activity === 'object' ? snapshot.activity : {};
+  const memory = snapshot.memory && typeof snapshot.memory === 'object' ? snapshot.memory : {};
+  const personalContext = value.personalContext && typeof value.personalContext === 'object' ? value.personalContext : {};
+  const contextSize = (() => { try { return JSON.stringify({ personalContext, memory, rhythm: snapshot.rhythm, lifePattern: snapshot.lifePattern }).length; } catch { return 0; } })();
+  const activeDays = Number(activity.activeDays7d) || 0;
+  const completedPlans = Number(memory.plansGenerated) || 0;
+  return contextSize >= 1800 || activeDays >= 5 || completedPlans >= 3;
+}
+function isComplexCoachRequest(prompt, context, mode) {
+  if (mode === 'rewards') return true;
+  const text = String(prompt || '').trim();
+  if (text.length >= 420) return true;
+  if (/\\b(analy[sz]e|analysis|compare|detailed|step[- ]by[- ]step|strategy|long[- ]term|weekly|monthly|review|evaluate|break down|troubleshoot|debug|create a plan)\\b/i.test(text)) return true;
+  try { return JSON.stringify(context && typeof context === 'object' ? context : {}).length >= 1400; }
+  catch { return false; }
+}
 function isCloudFallbackAvailable() { return AI_CLOUD_FALLBACK_ENABLED && cloudApiKeyConfigured(); }
 async function probeLocalOllama() {
   try {
