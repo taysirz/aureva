@@ -28,10 +28,9 @@ const AI_PROVIDER = ['local', 'cloud', 'hybrid'].includes(String(process.env.AI_
 // Coaching/page-understanding cloud requests remain Ollama-owned. Groq is used only by the separate Product Intelligence routes below.
 const CLOUD_AI_PROVIDER = 'ollama';
 const LOCAL_OLLAMA_MODEL = String(process.env.LOCAL_OLLAMA_MODEL || 'qwen2.5:3b').trim().slice(0, 100) || 'qwen2.5:3b';
-const rawOllamaCloudModel = String(process.env.OLLAMA_CLOUD_MODEL || 'gemma4:31b-cloud').trim().slice(0, 100);
-// The earlier beta used the workstation model id without Ollama's cloud suffix.
-// Normalize that one legacy value so existing Render environments keep working.
-const OLLAMA_CLOUD_MODEL = (rawOllamaCloudModel === 'gemma4:31b' ? 'gemma4:31b-cloud' : rawOllamaCloudModel) || 'gemma4:31b-cloud';
+// This service calls Ollama's hosted HTTPS API directly, which expects the hosted model ID
+// (for example, "gemma4:31b"). The ":cloud" suffix is for Ollama's local CLI/server.
+const OLLAMA_CLOUD_MODEL = String(process.env.OLLAMA_CLOUD_MODEL || 'gemma4:31b').trim().slice(0, 100) || 'gemma4:31b';
 // Groq Product Intelligence is a separate product-operations capability; it never replaces Ollama coaching.
 const AUREVA_PRODUCT_INTELLIGENCE_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.AUREVA_PRODUCT_INTELLIGENCE_ENABLED || 'false'));
 const GROQ_PRODUCT_API_KEY = String(process.env.GROQ_PRODUCT_API_KEY || '').trim();
