@@ -96,6 +96,24 @@ async function runScenario(cloudflareStatus, expectedProvider, expectedFallback)
     assert.equal(planResult.provider, expectedProvider);
     assert.equal(planResult.plan.objectives.length, 3);
     assert.equal(planResult.plan.focusMinutes, 25);
+
+    const coachResponse = await fetch(`${base}/v1/coach`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataConsentVersion: 6,
+        dataConsentAt: new Date().toISOString(),
+        allowCloudFallback: true,
+        mode: 'routine',
+        prompt: 'Help me choose one manageable priority for today.'
+      })
+    });
+    const coachResult = await coachResponse.json();
+    assert.equal(coachResponse.status, 200, JSON.stringify(coachResult));
+    assert.equal(coachResult.mode, 'routine');
+    assert.match(coachResult.answer, /AURÉVA AI is responding/i);
+    assert.equal(coachResult.provider, expectedProvider);
+
     if (expectedFallback) assert.match(logs, /Groq JSON validation rejected a generation; retrying once/);
 
     assert.equal(logs.includes('mock-cloudflare-token'), false);
