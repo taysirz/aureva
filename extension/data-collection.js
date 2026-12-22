@@ -37,8 +37,8 @@
     // Hosted builds replace the old local-development default with the publisher-configured URL.
     dc.endpoint = serviceConfig.mode === 'hosted' && (!storedEndpoint || LOCAL_ENDPOINTS.has(storedEndpoint))
       ? DEFAULT_ENDPOINT : (storedEndpoint || DEFAULT_ENDPOINT);
-    // The one-time choice is remembered on this device. Narrowing the payload never triggers another prompt;
-    // only a future material expansion of shared data should require a new notice and affirmative choice.
+    // The one-time choice is remembered on this device. Material changes to shared data or external AI processors
+    // require a new notice and an affirmative choice; narrowing the payload does not.
     dc.consentVersion = Number.isInteger(Number(dc.consentVersion)) ? Number(dc.consentVersion) : 0;
     if (!dc.firstAcceptedAt && dc.everEnabled) dc.firstAcceptedAt = dc.consentAt || dc.disabledAt || null;
     dc.choiceRecordedAt = dc.choiceRecordedAt || dc.firstAcceptedAt || null;

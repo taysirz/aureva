@@ -29,7 +29,7 @@
   }
   function hasConsent(state) {
     const dc = state?.profile?.dataCollection || {};
-    return dc.enabled === true && Boolean(dc.consentAt) && Number(dc.consentVersion) === Number(globalThis.AurevaData?.CONSENT_VERSION || 5);
+    return dc.enabled === true && Boolean(dc.consentAt) && Number(dc.consentVersion) === Number(globalThis.AurevaData?.CONSENT_VERSION || 6);
   }
 
   function friendlyError(error) {

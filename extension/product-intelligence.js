@@ -5,7 +5,7 @@
   const consent = async () => {
     const { aurevaState = {} } = await chrome.storage.local.get('aurevaState');
     const dc = aurevaState.profile?.dataCollection || {};
-    if (dc.enabled !== true || !dc.consentAt || Number(dc.consentVersion) !== Number(globalThis.AurevaData?.CONSENT_VERSION || 5)) throw new Error('Enable progress sync and hosted AURÉVA AI in Settings first.');
+    if (dc.enabled !== true || !dc.consentAt || Number(dc.consentVersion) !== Number(globalThis.AurevaData?.CONSENT_VERSION || 6)) throw new Error('Enable progress sync and hosted AURÉVA AI in Settings first.');
     return { dataConsentVersion: Number(dc.consentVersion), dataConsentAt: dc.consentAt, installId:dc.installId, state:aurevaState };
   };
   const post = async (path, body) => {
