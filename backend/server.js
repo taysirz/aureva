@@ -486,13 +486,13 @@ async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
   // limits (for example 100 tokens on the connection test) can leave no final answer.
   const minimumTokenLimit = isCloudflare ? 512 : (settings.format === 'json' ? 512 : 256);
   const tokenLimit = Math.max(minimumTokenLimit, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
-  const isGroqGPTOSS = !isCloudflare && /^openai\\/gpt-oss-(?:20b|120b)$/i.test(model);
+  const isGroqGPTOSS = !isCloudflare && model.toLowerCase().startsWith('openai/gpt-oss-');
   let outboundMessages = messages;
   if (!isCloudflare && settings.format === 'json') {
     outboundMessages = messages.map(message => ({ ...message }));
     const instruction = 'Output contract: Return exactly one valid JSON object. Do not include Markdown, code fences, commentary, or text outside the JSON object.';
     const systemIndex = outboundMessages.findIndex(message => message.role === 'system');
-    if (systemIndex >= 0) outboundMessages[systemIndex].content = `${String(outboundMessages[systemIndex].content || '')}\\n\\n${instruction}`;
+    if (systemIndex >= 0) outboundMessages[systemIndex].content = `${String(outboundMessages[systemIndex].content || '')}\n\n${instruction}`;
     else outboundMessages.unshift({ role: 'system', content: instruction });
   }
   const payload = {
