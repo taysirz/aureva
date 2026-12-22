@@ -481,13 +481,27 @@ async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
   if (!isCloudflare && !groqAIFallbackConfigured()) {
     throw new AIRequestError('The Groq fallback is enabled but no adult-managed Groq API key is configured.', 503);
   }
-  const tokenLimit = Math.max(80, Math.min(700, Number(settings.num_predict) || 320));
+  const requestedTokenLimit = Number(settings.num_predict);
+  // GPT-OSS spends part of its completion budget on reasoning. Very small legacy
+  // limits (for example 100 tokens on the connection test) can leave no final answer.
+  const minimumTokenLimit = isCloudflare ? 512 : (settings.format === 'json' ? 512 : 256);
+  const tokenLimit = Math.max(minimumTokenLimit, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
+  const isGroqGPTOSS = !isCloudflare && /^openai\\/gpt-oss-(?:20b|120b)$/i.test(model);
+  let outboundMessages = messages;
+  if (!isCloudflare && settings.format === 'json') {
+    outboundMessages = messages.map(message => ({ ...message }));
+    const instruction = 'Output contract: Return exactly one valid JSON object. Do not include Markdown, code fences, commentary, or text outside the JSON object.';
+    const systemIndex = outboundMessages.findIndex(message => message.role === 'system');
+    if (systemIndex >= 0) outboundMessages[systemIndex].content = `${String(outboundMessages[systemIndex].content || '')}\\n\\n${instruction}`;
+    else outboundMessages.unshift({ role: 'system', content: instruction });
+  }
   const payload = {
     model,
-    messages,
+    messages: outboundMessages,
     temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25,
     stream: false,
-    ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit })
+    ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit }),
+    ...(isGroqGPTOSS ? { reasoning_effort: 'low', reasoning_format: 'hidden' } : {})
   };
   if (settings.format === 'json') payload.response_format = { type: 'json_object' };
   const endpoint = isCloudflare
@@ -513,13 +527,25 @@ async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
     console.warn(`[AURÉVA AI] ${label} returned HTTP ${response.status}; model=${model}; detail=${detail}`);
     throw new AIRequestError(`${label} returned HTTP ${response.status}: ${detail}`, response.status, [408, 429, 500, 502, 503, 504].includes(response.status));
   }
-  const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== 'string' || !content.trim()) {
+  // Some compatible chat endpoints can return text as content parts rather than
+  // one string. Accept both forms, and tolerate a wrapped result envelope.
+  const completion = data?.choices?.[0] ? data : (isCloudflare && data?.result?.choices?.[0] ? data.result : data);
+  const assistantMessage = completion?.choices?.[0]?.message || {};
+  const rawContent = assistantMessage.content;
+  const textContent = typeof rawContent === 'string'
+    ? rawContent.trim()
+    : Array.isArray(rawContent)
+      ? rawContent.map(part => typeof part === 'string' ? part : (typeof part?.text === 'string' ? part.text : typeof part?.content === 'string' ? part.content : '')).filter(Boolean).join('').trim()
+      : typeof assistantMessage.output_text === 'string' ? assistantMessage.output_text.trim()
+        : typeof completion?.output_text === 'string' ? completion.output_text.trim() : '';
+  if (!textContent) {
+    const choice = completion?.choices?.[0] || {};
+    console.warn(`[AURÉVA AI] ${label} returned no assistant text; responseKeys=${Object.keys(completion || {}).sort().join(',').slice(0,160)}; choiceKeys=${Object.keys(choice).sort().join(',').slice(0,120)}; messageKeys=${Object.keys(assistantMessage).sort().join(',').slice(0,120)}; contentType=${Array.isArray(rawContent) ? 'array' : typeof rawContent}; finishReason=${String(choice.finish_reason || 'unknown').slice(0,40)}`);
     throw new AIRequestError(`${label} returned an empty response.`, 502, isCloudflare);
   }
   return {
-    model: String(data.model || model).slice(0, 120),
-    message: { content },
+    model: String(completion.model || data.model || model).slice(0, 120),
+    message: { content: textContent },
     _aurevaProvider: provider,
     _aurevaCloudBackend: provider
   };
