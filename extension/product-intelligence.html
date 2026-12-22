@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Product Intelligence · AURÉVA</title>
+  <link rel="stylesheet" href="product-intelligence.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="back" href="popup.html" aria-label="Back to AURÉVA">←</a>
+      <div><p class="eyebrow">AURÉVA · PRODUCT OPERATIONS</p><h1>Product Intelligence <span>✧</span></h1></div>
+      <div class="provider-chip"><i></i> AURÉVA Powerhouse</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-orb" aria-hidden="true">✧</div>
+      <div><h2>Control the product in plain language.</h2><p>Ask AURÉVA to prepare a supported settings change, or diagnose a technical issue. AURÉVA prepares a proposal; you review and confirm. It never changes settings by itself.</p></div>
+    </section>
+
+    <section id="statusCard" class="status-card" aria-live="polite">
+      <div class="status-row"><span id="statusDot" class="status-dot"></span><strong id="statusTitle">Checking Product Intelligence…</strong></div>
+      <p id="statusText">Connecting to the configured AURÉVA service.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">NATURAL-LANGUAGE CONTROL</p><h2>What should AURÉVA change?</h2></div><span class="step">01</span></div>
+      <p class="muted">Examples: “Snooze all reminders for 30 minutes”, “Use a 10-minute distraction threshold”, or “Enable ad blocking”. Unsupported or protection-weakening requests are declined.</p>
+      <label for="commandInput" class="sr-only">Your AURÉVA settings request</label>
+      <textarea id="commandInput" maxlength="1000" rows="3" placeholder="Tell AURÉVA what you'd like to change…"></textarea>
+      <div class="control-row"><span id="commandCount" class="hint">0 / 1000</span><button id="prepareCommand" class="primary" type="button">Prepare proposal ✧</button></div>
+      <div id="proposalCard" class="proposal hidden" aria-live="polite">
+        <p class="eyebrow">REVIEW BEFORE APPLYING</p><h3 id="proposalSummary"></h3><p id="proposalReason" class="muted"></p>
+        <div id="proposalAction" class="proposal-action"></div>
+        <div class="control-row"><button id="discardProposal" class="secondary" type="button">Cancel</button><button id="applyProposal" class="primary" type="button">Confirm and apply</button></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">TECHNICAL DIAGNOSTICS</p><h2>What's happening under the hood?</h2></div><span class="step">02</span></div>
+      <p class="muted">Only a small, redacted technical status summary is sent for analysis: backend/database status, sync state, age of last sync and a broad error category. It does not include browsing history, page text, notes, credentials or raw logs. See Data & privacy for the current processing-provider details.</p>
+      <button id="runDiagnostics" class="secondary wide" type="button">Analyse technical health</button>
+      <div id="diagnosticCard" class="diagnostic hidden" aria-live="polite"><div class="status-row"><span id="diagnosticSeverity" class="severity">INFO</span><strong id="diagnosticSummary"></strong></div><p id="diagnosticCause" class="muted"></p><ul id="diagnosticChecks"></ul></div>
+    </section>
+
+    <section class="privacy-note">
+      <strong>Privacy and control</strong>
+      <p>These features require current AURÉVA sharing consent and an authenticated installation. Commands and minimal technical status are processed by the configured service provider, as described in Data & privacy. Never include passwords, private messages, personal identifiers or confidential information. Proposed settings changes require your confirmation.</p>
+    </section>
+    <p id="pageMessage" class="page-message" role="status" aria-live="polite"></p>
+    <footer>AURÉVA keeps everyday coaching, product intelligence and visual tools within its own product experience. Local protection continues to run on this device.</footer>
+  </main>
+  <script src="service-config.js"></script>
+  <script src="ai-client.js"></script>
+  <script src="data-collection.js"></script>
+  <script src="product-intelligence.js"></script>
+</body>
+</html>

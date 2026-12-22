@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'ai-client.js'), 'utf8');
+const popup = fs.readFileSync(path.join(root, 'popup.js'), 'utf8');
+assert.match(source, /function friendlyError\(/, 'shared AI client provides friendly service-error copy');
+assert.match(source, /could not find model|local ollama|model.*not installed/i, 'missing local model errors are recognised');
+assert.match(popup, /(?:window\.)?AurevaAI\?\.friendlyError\?\.\(error\)/, 'daily-plan and Powerhouse errors use friendly copy');
+assert.match(popup, /(?:window\.)?AurevaAI\?\.friendlyError\?\.\(e\)/, 'connection-check errors use friendly copy');
+assert.match(popup, /refreshPowerhouseStatus\(/, 'the UI checks and explains service readiness');
+assert.match(popup, /Your garden, tracking, Focus and protection/, 'fallback explains that non-AI product features remain usable');
+console.log('PASS AURÉVA AI fallback UI: clear setup/offline states and resilient non-AI experience');

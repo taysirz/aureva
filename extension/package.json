@@ -1,0 +1,12 @@
+{
+  "name": "aureva-extension",
+  "version": "1.0.0",
+  "private": false,
+  "description": "AURÉVA Chrome extension — a living digital companion for personal growth, wellbeing and intentional browsing.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node tests/aureva-package.cjs && node tests/aureva-refresh.cjs && node tests/aureva-theme.cjs && node tests/notification-policy.cjs && node tests/adult-content-policy.cjs && node tests/ai-content-detector.cjs && node tests/domain-utils.cjs && node tests/filter-list-updater.cjs && node tests/growth-engine.cjs && node tests/distraction-guard.cjs && node tests/non-ai-foundation.cjs && node tests/agent-runtime.cjs && node tests/publisher-config.cjs && node tests/visual-image-tools.cjs && node tests/progress-summary.cjs && node tests/state-concurrency.cjs && node tests/content-classification.cjs && node tests/aureva-layout.cjs && node tests/aureva-shell-layout.cjs && node tests/aureva-mvp.cjs && node tests/aureva-account-sync.cjs && node tests/research-analytics.cjs && node tests/ai-fallback.cjs && node tests/permission-audit.cjs"
+  }
+}

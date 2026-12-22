@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AURÉVA · Private Intelligence</title>
+  <link rel="stylesheet" href="/owner-dashboard.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="brand"><span class="leaf">🌱</span><div><p class="eyebrow">PRIVATE OWNER TOOL</p><h1>AURÉVA Intelligence</h1><p class="muted">Private founder tools for account data and aggregated product insights.</p></div></header>
+    <section class="panel">
+      <h2>Account and service export</h2>
+      <p class="copy">Authenticate with the owner token configured in your service host. The token is kept only in this page's memory and is not saved by the tool.</p>
+      <label for="ownerToken">Owner access token</label>
+      <input id="ownerToken" type="password" autocomplete="off" spellcheck="false" placeholder="Enter the private owner token">
+      <button id="download" type="button">Load summary &amp; download JSON</button>
+      <p id="status" role="status" aria-live="polite">Nothing has been downloaded yet.</p>
+      <div id="summary" class="summary hidden"></div>
+    </section>
+    <section class="panel research-panel">
+      <h2>Aggregated domain insights</h2>
+      <p class="copy">This report contains only grouped results. It hides every group with fewer than the configured minimum number of participating accounts, and includes no account IDs, installation IDs, email addresses or individual timelines. Domain-level contributions are retained for up to 30 days.</p>
+      <button id="loadResearch" type="button">Load AURÉVA Intelligence report</button>
+      <p id="researchStatus" role="status" aria-live="polite">No research report has been loaded.</p>
+      <div id="researchMetrics" class="summary hidden"></div>
+      <div id="researchTableWrap" class="table-wrap hidden"><table><thead><tr><th>Domain</th><th>Age group</th><th>Purpose</th><th>Category</th><th>Participants</th><th>Average time</th><th>Total time</th><th>Participant-days</th></tr></thead><tbody id="researchRows"></tbody></table></div>
+    </section>
+    <section class="note">
+      <strong>Keep the export private.</strong> It may contain routine notes, activity and points records, settings, feedback, and browser-use summaries from participating users. Do not publish it or commit it to a repository. Requests include only records stored by this service; this tool does not verify whether an installation is still active.
+    </section>
+    <footer>AURÉVA · Private founder intelligence · No owner key is embedded in the extension.</footer>
+  </main>
+  <script src="/owner-dashboard.js"></script>
+</body>
+</html>

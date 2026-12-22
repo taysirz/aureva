@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AURÉVA · Your account</title>
+  <link rel="stylesheet" href="/account.css">
+  <script src="/account.js" defer></script>
+</head>
+<body>
+  <main class="account-shell">
+    <header class="brand-line"><span class="brand-mark">A</span><span>AURÉVA <small>ILLUMINATE THE EVERYDAY</small></span></header>
+    <section class="account-card">
+      <p class="eyebrow">YOUR PERSONAL SPACE</p>
+      <h1 id="pageTitle">A small step for your account.</h1>
+      <p id="pageIntro" class="intro">Use this secure page to finish an AURÉVA account action.</p>
+      <div id="verifyPanel" hidden>
+        <div class="symbol">✦</div>
+        <h2>Confirm your email</h2>
+        <p id="verifyStatus" class="status" role="status" aria-live="polite">Checking your verification link…</p>
+      </div>
+      <form id="resetPanel" hidden>
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="At least 10 characters">
+        <label for="confirmPassword">Confirm new password</label>
+        <input id="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required placeholder="Enter it again">
+        <button type="submit">Update my password</button>
+        <p id="resetStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="genericPanel" hidden>
+        <div class="symbol">🌷</div>
+        <p>Account registration, sign-in and device management are available in AURÉVA Settings. This page is used for secure email confirmation and password recovery.</p>
+      </div>
+      <p class="footer-note">Your password is never sent to an AI model and is never included in your account export.</p>
+      <a class="back-link" href="/account">Return to AURÉVA account help</a>
+    </section>
+    <footer>Made with care by AURÉVA ✦</footer>
+  </main>
+</body>
+</html>

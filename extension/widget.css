@@ -1,0 +1,232 @@
+/* AURÉVA floating companion — Celestial Dawn palette. */
+:host {
+  all: initial; position: fixed; z-index: 2147483647; right: 14px; bottom: 14px;
+  width: 286px; max-width: calc(100vw - 24px); max-height: min(78vh,560px); overflow: auto;
+  color-scheme: light; color: #18243A; background: #F6E9C8;
+  border: 1px solid #8F91C9; border-radius: 19px;
+  box-shadow: 0 14px 36px rgba(24,36,58,.24);
+  font: 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding: 10px; box-sizing: border-box; scrollbar-width: thin;
+}
+:host * { box-sizing: border-box; font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+:host .aureva-head {
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  padding:9px 10px 11px; margin-bottom:9px; position:sticky; top:0; z-index:2;
+  background:linear-gradient(110deg,#18243A,#454C78 72%,#8F91C9);
+  color:#F5F2EC; border-radius:12px; font-size:12px; font-weight:850;
+  letter-spacing:.045em; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
+}
+:host .aureva-head small { color:#F0D59B; font-size:9px; font-weight:600; margin-left:4px; }
+:host button { cursor:pointer; border:1px solid #C7B8E8; border-radius:9px; background:#EAE1F1; color:#18243A; padding:7px 8px; font-size:11px; font-weight:750; }
+:host button:focus-visible { outline:2px solid #8F91C9; outline-offset:2px; }
+:host .aureva-head button { padding:4px 7px; border-color:rgba(245,242,236,.35); background:rgba(245,242,236,.15); color:#F5F2EC; cursor:pointer; touch-action:manipulation; }
+:host .aureva-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:4px; background:#E8DDF2; border:1px solid #C7B8E8; border-radius:11px; margin-bottom:9px; position:sticky; top:37px; z-index:2; }
+:host .aureva-tabs button { background:transparent; border-color:transparent; font-size:10px; padding:7px 2px; color:#4F587C; }
+:host .aureva-tabs button.active { background:#8F91C9; color:#18243A; border-color:#8F91C9; box-shadow:0 2px 7px rgba(24,36,58,.14); }
+:host .aureva-pane { display:none; padding:2px 1px 4px; }
+:host .aureva-pane.active { display:block; }
+:host .aureva-main { display:flex; gap:10px; align-items:center; padding:11px; margin:7px 0; border:1px solid #777AB5; border-radius:14px; background:linear-gradient(125deg,#18243A,#454C78 62%,#8F91C9); color:#F5F2EC; }
+:host #aureva-plant { font-size:35px; line-height:1; }
+:host .aureva-info { min-width:0; flex:1; }
+:host #aureva-stage { color:#F5F2EC; font-size:12px; }
+:host #aureva-points { font-size:11px; margin:3px 0; color:#E8E2F5; }
+:host #aureva-days { font-size:10px; margin:2px 0 4px; color:#F0D59B; font-weight:750; }
+:host .aureva-track { height:6px; width:100%; background:rgba(245,242,236,.25); border-radius:6px; overflow:hidden; }
+:host #aureva-progress { height:100%; width:0; background:linear-gradient(90deg,#C7B8E8,#F0D59B); transition:width .2s; }
+:host #aureva-detection { font-size:9px; color:#E8E2F5; margin-top:5px; white-space:normal; }
+:host .aureva-checkins { margin-top:7px; border-top:1px solid #D8C7AB; padding-top:7px; }
+:host .aureva-checkins summary { font-size:10px; font-weight:750; color:#515A89; cursor:pointer; padding:4px 0; }
+:host #aureva-objectives { display:grid; gap:5px; margin-top:6px; }
+:host .aureva-objective { display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; width:100%; background:#EFE1C8; border:1px solid #D8D1E8; padding:8px; }
+:host .aureva-objective span { overflow-wrap:break-word; }
+:host .aureva-objective small { white-space:nowrap; color:#666A9D; }
+:host .aureva-objective:disabled { opacity:.7; cursor:default; }
+:host .aureva-pane-title { color:#18243A; font-weight:850; font-size:13px; margin:5px 0 7px; }
+:host .aureva-subcopy { font-size:10px; line-height:1.5; color:#655D70; margin:5px 0 10px; }
+:host .aureva-durations { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:8px 0; }
+:host .aureva-durations button { padding:8px 2px; font-size:10px; background:#E8DDF2; border:1px solid #D2C8E8; }
+:host .aureva-durations button.selected { background:#C7B8E8; border-color:#8F91C9; color:#18243A; }
+:host .aureva-primary, :host .aureva-secondary { display:block; width:100%; margin-top:6px; padding:10px 11px; }
+:host .aureva-primary { background:#8F91C9; color:#18243A; border:1px solid #8F91C9; }
+:host .aureva-secondary { background:#F0D59B; color:#18243A; border:1px solid #E2C783; }
+:host .aureva-feedback { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px; }
+:host #aureva-msg { font-size:10px; margin-top:7px; color:#5D609A; overflow-wrap:break-word; }
+:host(.aureva-min) { width:auto; min-width:155px; max-width:205px; padding:7px 10px; overflow:hidden; background:linear-gradient(120deg,#18243A,#535788)!important; border-color:#8F91C9!important; }
+:host(.aureva-min) .aureva-tabs, :host(.aureva-min) .aureva-pane, :host(.aureva-min) #aureva-msg { display:none!important; }
+:host(.aureva-min) .aureva-head { padding-bottom:0; position:static; margin:0; }
+:host button:disabled { opacity:.55; cursor:wait; }
+:host .aureva-classify { display:flex; gap:5px; margin:7px 0 2px; }
+:host .aureva-classify button { flex:1; min-width:0; padding:6px 4px; font-size:9px; border-radius:8px; background:#E8DDF2; color:#18243A; }
+:host .aureva-classify button:hover, :host #aureva-allow-focus:hover { background:#D8CCEB; }
+:host #aureva-allow-focus { margin-top:7px; }
+
+:host([data-aureva-theme="dark"]) {
+  color-scheme:dark; color:#F5F2EC; background:#18243A; border-color:#8F91C9;
+  box-shadow:0 16px 40px rgba(0,0,0,.38);
+}
+:host([data-aureva-theme="dark"]) .aureva-head { background:linear-gradient(110deg,#18243A,#535A88); }
+:host([data-aureva-theme="dark"]) .aureva-tabs { background:#35415C; border-color:#626A93; }
+:host([data-aureva-theme="dark"]) .aureva-tabs button { color:#E2DCF0; }
+:host([data-aureva-theme="dark"]) .aureva-tabs button.active { background:#8F91C9; color:#18243A; }
+:host([data-aureva-theme="dark"]) .aureva-pane-title { color:#F5F2EC; }
+:host([data-aureva-theme="dark"]) .aureva-subcopy { color:#D1CBE1; }
+:host([data-aureva-theme="dark"]) .aureva-checkins { border-color:#4C5872; }
+:host([data-aureva-theme="dark"]) .aureva-checkins summary { color:#C7B8E8; }
+:host([data-aureva-theme="dark"]) .aureva-objective { background:#26334D; border-color:#4C5872; color:#F5F2EC; }
+:host([data-aureva-theme="dark"]) .aureva-objective small { color:#C7B8E8; }
+:host([data-aureva-theme="dark"]) .aureva-durations button,
+:host([data-aureva-theme="dark"]) .aureva-classify button,
+:host([data-aureva-theme="dark"]) .aureva-feedback button { background:#35415C; color:#F5F2EC; border-color:#626A93; }
+:host([data-aureva-theme="dark"]) .aureva-durations button.selected { background:#C7B8E8; color:#18243A; }
+:host([data-aureva-theme="dark"]) .aureva-primary { background:#8F91C9; color:#18243A; border-color:#8F91C9; }
+:host([data-aureva-theme="dark"]) .aureva-secondary { background:#F0D59B; color:#18243A; border-color:#F0D59B; }
+:host([data-aureva-theme="dark"]) #aureva-msg { color:#F0D59B; }
+@media(prefers-reduced-motion:reduce) { :host *, :host *::before, :host *::after { transition:none!important; animation:none!important; } }
+
+/* AURÉVA garden-first floating companion. */
+:host {
+  background:#F4EBDD !important; color:#302547 !important; border-color:#C4B3F0 !important;
+  box-shadow:0 16px 38px rgba(48,36,71,.22) !important;
+  border-radius:20px !important;
+}
+:host .aureva-head { background:linear-gradient(110deg,#302447,#7556CF 72%,#9C83DC) !important; color:#FFF7EA !important; }
+:host .aureva-head small { color:#FFD06C !important; }
+:host .aureva-tabs { background:#E8DDF8 !important; border-color:#D4C7F1 !important; }
+:host .aureva-tabs button { color:#514078 !important; }
+:host .aureva-tabs button.active { background:#7556CF !important; color:#fff !important; border-color:#7556CF !important; }
+:host .aureva-main {
+  display:grid !important; grid-template-columns:90px minmax(0,1fr) !important; gap:9px !important;
+  align-items:center !important; padding:11px !important; margin:7px 0 !important;
+  border:1px solid #A994E0 !important; border-radius:16px !important;
+  background:radial-gradient(circle at 22% 20%,rgba(196,179,240,.45),transparent 38%),linear-gradient(135deg,#302447,#554078 72%,#7656A8) !important;
+}
+:host .aureva-plant-wrap { position:relative !important; min-height:86px !important; display:grid !important; place-items:center !important; border-radius:15px !important; background:rgba(255,255,255,.08) !important; }
+:host .aureva-plant-wrap::before { content:""; position:absolute; width:76px; height:76px; border-radius:50%; background:rgba(255,208,108,.18); border:1px solid rgba(255,255,255,.16); }
+:host #aureva-plant { position:relative !important; z-index:1 !important; font-size:58px !important; line-height:1 !important; filter:drop-shadow(0 6px 5px rgba(0,0,0,.25)); }
+:host .aureva-glint { position:absolute; z-index:2; top:6px; right:8px; color:#FFD06C; font-size:14px; }
+:host .aureva-glint.second { top:auto; right:auto; bottom:7px; left:8px; color:#C4B3F0; }
+:host .aureva-info { min-width:0 !important; }
+:host #aureva-stage { color:#FFF7EA !important; font-size:12px !important; }
+:host .aureva-point-line { display:flex; align-items:baseline; gap:7px; margin:4px 0 2px; }
+:host #aureva-points { color:#FFD987 !important; font-size:17px !important; font-weight:850 !important; }
+:host #aureva-today { color:#D8F1E7 !important; font-size:9px !important; font-weight:750 !important; }
+:host #aureva-days { color:#E6DDF4 !important; }
+:host .aureva-track { background:rgba(255,255,255,.2) !important; }
+:host #aureva-progress { background:linear-gradient(90deg,#C4B3F0,#FF8878,#FFD06C) !important; }
+:host #aureva-detection { color:#E9E0F6 !important; }
+:host .aureva-classify button { background:#EAE2F8 !important; color:#554184 !important; border-color:#D8CAEF !important; }
+:host .aureva-primary { background:#7556CF !important; color:#fff !important; border-color:#7556CF !important; }
+:host .aureva-checkins { border-color:#E1D3C2 !important; }
+:host .aureva-checkins summary { color:#654DB0 !important; }
+:host .aureva-objective { background:#FFF7EA !important; border-color:#E1D3C2 !important; }
+:host(.aureva-min) { background:linear-gradient(120deg,#302447,#7556CF)!important; border-color:#C4B3F0!important; }
+@media(prefers-reduced-motion:reduce) { :host *, :host *::before, :host *::after { animation:none!important; transition:none!important; } }
+
+/* Floating companion fit: keep copy inside the rounded shell at narrow viewport sizes. */
+:host {
+  color: #2B2441 !important;
+  background: linear-gradient(145deg, #FFFDFD, #F7EFFA) !important;
+  border-color: #CDBCF3 !important;
+  box-shadow: 0 15px 38px rgba(64, 47, 91, .23) !important;
+}
+:host .aureva-head {
+  min-width: 0 !important;
+  gap: 9px !important;
+  background: linear-gradient(112deg, #302748, #755DAF 72%, #A588D2) !important;
+  padding: 10px 12px !important;
+}
+:host .aureva-head > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.35 !important;
+}
+:host .aureva-head small { color: #FFE3A0 !important; font-size: 10px !important; }
+:host .aureva-head button { flex: 0 0 30px !important; min-width: 30px !important; min-height: 30px !important; }
+:host(.aureva-min) {
+  width: max-content !important;
+  min-width: 170px !important;
+  max-width: min(260px, calc(100vw - 16px)) !important;
+  padding: 8px 12px !important;
+  overflow: visible !important;
+  border-radius: 20px !important;
+  background: linear-gradient(120deg, #302748, #765FB0) !important;
+  border-color: #CDBCF3 !important;
+}
+:host(.aureva-min) .aureva-head {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 3px 2px !important;
+  overflow: visible !important;
+  border-radius: 12px !important;
+}
+:host .aureva-primary { background: #9076CC !important; border-color: #9076CC !important; color: #FFFFFF !important; }
+:host .aureva-secondary { background: #F2D99B !important; border-color: #E8CA80 !important; color: #3D3157 !important; }
+:host .aureva-tabs { background: #F1EAFB !important; border-color: #DCCEF2 !important; }
+:host .aureva-tabs button.active { background: #9076CC !important; color: #FFFFFF !important; border-color: #9076CC !important; }
+:host .aureva-objective { background: #FFF7FC !important; border-color: #E7DDED !important; }
+:host #aureva-msg { color: #6D579D !important; }
+
+/* The minimized widget keeps its title and control fully inside the rounded shell. */
+:host(.aureva-min) .aureva-head > span {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 42px) !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.35 !important;
+}
+:host(.aureva-min) .aureva-head small { white-space: nowrap !important; }
+:host(.aureva-min) #aureva-min { flex: 0 0 32px !important; min-width: 32px !important; min-height: 32px !important; padding: 4px !important; }
+
+
+/* Ensure the movable companion's minimized title stays inside its rounded shell. */
+:host {
+  box-sizing: border-box !important;
+  max-width: calc(100vw - 12px) !important;
+  overflow: visible !important;
+}
+:host(.aureva-min) {
+  box-sizing: border-box !important;
+  width: max-content !important;
+  min-width: 176px !important;
+  max-width: min(280px, calc(100vw - 16px)) !important;
+  padding: 8px 13px !important;
+  overflow: visible !important;
+}
+:host(.aureva-min) .aureva-head {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  gap: 8px !important;
+  padding: 3px 2px !important;
+  overflow: visible !important;
+}
+:host(.aureva-min) .aureva-head > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 44px) !important;
+  padding: 2px 3px !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  text-overflow: clip !important;
+  line-height: 1.4 !important;
+}
+:host(.aureva-min) .aureva-head small { display: inline-block !important; white-space: nowrap !important; }
+:host(.aureva-min) #aureva-min {
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  margin-inline: 2px !important;
+}

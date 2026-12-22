@@ -1,0 +1,18 @@
+{
+  "name": "aureva-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AUR\u00c9VA API with accounts, PostgreSQL persistence, shared garden sync and opt-in intelligence research.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/load-env.cjs && node tests/storage-local.cjs && node tests/storage-postgres-migration.cjs && node tests/server-startup.cjs && node tests/dashboard-analytics.cjs && node tests/visual-insight-provider.cjs && node tests/visual-insight-route.cjs && node tests/product-intelligence-provider.cjs && node tests/product-intelligence-route.cjs && node tests/product-intelligence-owner-approval.cjs && node tests/provider-separation.cjs && node tests/progress-summary.cjs && node tests/account-service.cjs && node tests/account-progress-sync.cjs && node tests/research-policy.cjs && node tests/research-integration.cjs && node tests/ai-error-messages.cjs",
+    "verify:database": "node scripts/verify-postgres.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "nodemailer": "^10.6.8"
+  }
+}

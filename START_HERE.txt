@@ -1,0 +1,34 @@
+AURÉVA — START HERE
+
+AURÉVA is a Chrome digital-wellbeing companion with a plant-centred growth experience,
+Focus, protection, a floating companion, personal accounts and optional intelligence
+research.
+
+PROJECT FOLDERS
+- extension/  Chrome extension source. Select this folder in Load unpacked.
+- backend/    Node.js API and PostgreSQL account/data services.
+
+FIRST INSTALL
+This is a clean AURÉVA starting point. It does not automatically import local state from another extension or previous project. Back up anything you need before replacing an older installation.
+
+1. Extract this archive to a permanent folder.
+2. Open chrome://extensions in Chrome.
+3. Enable Developer mode.
+4. Choose Load unpacked and select the extension/ folder containing manifest.json.
+5. Refresh open web pages.
+
+READ NEXT
+- GETTING_STARTED.md for local setup and tests.
+- DEPLOYMENT.md for PostgreSQL, hosting and email configuration.
+- DEVELOPER_HANDOVER.md for architecture and technical boundaries.
+- INTELLIGENCE_DATA.md for the data collection contract.
+- TESTING_GUIDE.md for manual acceptance.
+
+IMPORTANT
+The extension ships without a hosted API origin. Connect it only after deploying and
+accepting the matching AURÉVA backend. Account email and cloud sync need PostgreSQL,
+HTTPS and SMTP. Intelligence Research is disabled by default and must stay disabled
+until age, consent, privacy and launch-market safeguards are approved.
+
+No production secrets are included. Never place API keys, database credentials, SMTP
+passwords, signing secrets or owner tokens in the extension or this archive.

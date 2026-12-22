@@ -1,0 +1,97 @@
+/* AURÉVA stable application shell.
+   The outer shell and main content column must not resize when navigation changes sections.
+   This is loaded last by popup.html, miniapp.html and dashboard.html. */
+:root {
+  --aureva-shell-max: 1180px;
+  --aureva-content-max: 1180px;
+}
+
+html.dashboard-mode,
+html.miniapp-tab-mode,
+html.dashboard-mode body,
+html.miniapp-tab-mode body {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.dashboard-mode #app.app,
+html.miniapp-tab-mode #app.app {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: var(--aureva-shell-max) !important;
+  margin-inline: auto !important;
+}
+
+html.dashboard-mode #app > main,
+html.miniapp-tab-mode #app > main {
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: var(--aureva-content-max) !important;
+  margin-inline: 0 !important;
+}
+
+html.dashboard-mode #app > main > .screen,
+html.miniapp-tab-mode #app > main > .screen {
+  box-sizing: border-box !important;
+  display: none !important;
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+html.dashboard-mode #app > main > .screen.active,
+html.miniapp-tab-mode #app > main > .screen.active {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html.dashboard-mode #app > .bottom-nav,
+html.miniapp-tab-mode #app > .bottom-nav {
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: var(--aureva-shell-max) !important;
+  margin-inline: auto !important;
+}
+
+/* Every visible section starts from the same width constraints, regardless of its contents. */
+html.dashboard-mode #app > main > .screen.active > *,
+html.miniapp-tab-mode #app > main > .screen.active > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The toolbar popup is a separate compact surface and also keeps a constant width. */
+html:not(.dashboard-mode):not(.miniapp-tab-mode) #app.app {
+  box-sizing: border-box !important;
+  width: 410px !important;
+  min-width: 410px !important;
+  max-width: 410px !important;
+}
+html:not(.dashboard-mode):not(.miniapp-tab-mode) #app > main > .screen {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}

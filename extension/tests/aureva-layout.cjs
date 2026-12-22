@@ -1,0 +1,60 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const popup = read('popup.html');
+const mini = read('miniapp.html');
+const dashboard = read('dashboard.html');
+const miniCss = read('miniapp-layout.css');
+const polish = read('aureva-polish.css');
+const mvp = read('aureva-mvp.css');
+const widget = read('widget.css');
+const popupScript = read('popup.js');
+
+assert.doesNotMatch(popup, /<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/i, 'popup has no inline script');
+assert.match(popup, /<script src="view-mode\.js"><\/script>/, 'popup loads CSP-safe view bootstrap');
+assert.match(read('view-mode.js'), /classList\.add\('dashboard-mode'\)/, 'external bootstrap retains dashboard mode');
+for (const [name, html] of [['popup.html', popup], ['miniapp.html', mini], ['dashboard.html', dashboard]]) {
+  assert.match(html, /aureva-polish\.css/, `${name} loads the legacy polish layer`);
+  assert.match(html, /aureva-mvp\.css/, `${name} loads the final shared MVP layer after legacy themes`);
+  for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+    assert.ok(fs.existsSync(path.join(root, asset)), `${name} local asset exists: ${asset}`);
+  }
+}
+assert.match(miniCss, /html\.miniapp-tab-mode\s*\{[^}]*overflow-y:\s*auto/s, 'root viewport owns mini-app vertical scroll');
+assert.match(miniCss, /html\.miniapp-tab-mode body\s*\{[^}]*overflow-y:\s*visible/s, 'body does not create a second vertical scroll region');
+assert.match(miniCss, /html\.miniapp-tab-mode main\s*\{[^}]*overflow-y:\s*visible/s, 'main does not create an inner vertical scroll region');
+assert.match(mvp, /html\.miniapp-tab-mode \.app\s*\{[^}]*max-width:\s*1440px/s, 'mini-app can use the wider viewport');
+assert.match(mvp, /html\.miniapp-tab-mode \.screen :where\([\s\S]*?word-break:\s*normal !important;[\s\S]*?overflow-wrap:\s*break-word !important;/, 'mini-app text wraps at word boundaries instead of arbitrary fragments');
+assert.match(mvp, /html\.miniapp-tab-mode main::-webkit-scrollbar \{ display: none !important/, 'inner mini-app scrollbar is hidden');
+assert.match(miniCss, /html\.miniapp-tab-mode::-webkit-scrollbar-thumb \{ background: #A58AD9/, 'root viewport is the one styled scrollbar');
+assert.match(miniCss, /\.objective \.task-text \{[\s\S]*?min-width:\s*0 !important;[\s\S]*?flex:\s*1 1 auto !important;/, 'task text keeps a shrinkable flexible column');
+assert.match(miniCss, /@media \(max-width:\s*360px\)[\s\S]*?\.objective \.task-award \{[\s\S]*?grid-row:\s*2 !important;/, 'task award moves below text on narrow screens');
+assert.match(miniCss, /\.bottom-nav \{[\s\S]*?grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/, 'five navigation tabs share available width');
+assert.match(miniCss, /\.bottom-nav \.nav-item small \{[\s\S]*?white-space:\s*nowrap !important;/, 'bottom navigation labels never wrap');
+assert.match(miniCss, /\.brand span \{[\s\S]*?text-overflow:\s*ellipsis !important;/, 'top subtitle truncates cleanly');
+assert.doesNotMatch(miniCss + mvp + polish + widget, /overflow-wrap:\s*anywhere|word-break:\s*break-all/i, 'no arbitrary mid-word splitting rules remain');
+assert.match(widget, /:host\(\.aureva-min\)[\s\S]*?overflow: visible !important/, 'minimized companion does not clip its rounded-shell title');
+assert.match(widget, /max-width: min\(280px, calc\(100vw - 16px\)\)/, 'floating companion has safe viewport-aware width');
+assert.match(polish, /\.plant-card\.plant-hero[\s\S]*?linear-gradient\(135deg, #302447 0%, #463367 58%, #7656A8 100%\)/, 'plant hero keeps signature plum/violet');
+assert.match(polish, /\.outside-card[\s\S]*?linear-gradient\(118deg, #E4F1EE 0%, #E4EDF7 54%, #F2E9F8 100%\)/, 'weather uses sky/mint family');
+assert.match(polish, /\.browsing-score, \.net-pill[\s\S]*?background: #E9DFFB/, 'digital-life points use lavender');
+assert.match(popupScript, /'self-reported-objective':'Self-reported objective'/, 'history labels objective check-ins as self-reported');
+assert.match(popupScript, /'timed-activity':'Activity timer'/, 'history distinguishes timer-based activity');
+assert.match(popupScript, /'productive-browsing':'Automatic productive browsing'/, 'history distinguishes automatic productive browsing');
+assert.match(popupScript, /return 'Origin not recorded'/, 'older records without reliable provenance remain unknown');
+assert.match(dashboard, /does not independently verify offline activity/, 'history explains the limits of self-reported activity records');
+assert.match(read('dashboard.css'), /html\.dashboard-mode #toast\.toast \{[\s\S]*?position:\s*fixed !important;[\s\S]*?top:\s*148px !important;/, 'dashboard feedback popup stays pinned near the top of the viewport while scrolling');
+assert.match(mvp, /--aureva-control-height:\s*44px/, 'final MVP layer provides larger controls');
+assert.match(mvp, /aureva-screen-in/, 'screen changes have a restrained transition');
+assert.match(mvp, /word-break:\s*normal !important/, 'normal words are not split across arbitrary letters');
+assert.match(mvp, /#FCEBF3|#F2E9F8|#CDBCF3/, 'cotton-candy and lavender colours are present');
+assert.match(mini, /id="accountSessions"/, 'mini-app exposes active account sessions');
+assert.match(mini, /id="accountSyncNow"/, 'mini-app exposes shared-garden synchronisation');
+assert.match(popup, /id="accountSyncNow"/, 'popup exposes shared-garden synchronisation');
+assert.match(read('background.js'), /async function syncAccountProgress\(\)/, 'background worker synchronises account-level progress');
+assert.match(read('account-client.js'), /async getProgress\(\)/, 'account client can read the shared garden');
+assert.match(read('account-client.js'), /async saveProgress\(payload\)/, 'account client can save the shared garden');
+console.log('PASS AURÉVA layout and provenance: CSP-safe popup, one mini-app scroll container, shared MVP finishing layer and clear reward labels.');

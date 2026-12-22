@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "AURÉVA — Personal Growth & Digital Wellbeing",
+  "version": "1.0.0",
+  "description": "A living digital companion for personal growth, real-world wellbeing and more intentional browsing.",
+  "action": {
+    "default_title": "AURÉVA",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "webNavigation",
+    "declarativeNetRequest",
+    "idle",
+    "scripting",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "ai-content-detector.js",
+        "ad-cosmetic.js",
+        "adult-content-policy.js",
+        "adult-content-guard.js",
+        "content.js",
+        "notification-content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "starter_ad_filter",
+        "enabled": true,
+        "path": "rules/ad-filter-rules.json"
+      }
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "blocked.js",
+        "widget.css"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

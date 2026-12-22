@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AURÉVA</title><script src="view-mode.js"></script><link rel="stylesheet" href="popup.css"><link rel="stylesheet" href="aureva-theme.css"><link rel="stylesheet" href="aureva-refresh.css"><link rel="stylesheet" href="aureva-polish.css"><link rel="stylesheet" href="aureva-mvp.css">
+  <link rel="stylesheet" href="aureva-shell.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div class="brand"><b>AURÉVA</b><span>Grow beyond the screen</span></div>
+      <button id="openDashboard" class="icon-btn dashboard-shortcut" title="Open full dashboard" aria-label="Open full dashboard">↗</button><button id="refresh" class="icon-btn" title="Refresh" aria-label="Refresh">↻</button>
+    </header>
+    <div id="startupAlert" class="startup-alert hidden" role="alert" aria-live="assertive"></div>
+    <main>
+      <section class="screen active" id="screen-grow">
+        <div class="hello-row"><div><p class="eyebrow">YOUR GARDEN</p><h1 id="greeting">Your garden, your pace.</h1></div><span class="chip" id="trackingChip">Learning</span></div>
+        <div class="plant-card plant-hero">
+          <div class="plant-art" aria-hidden="true"><span class="plant-sun"></span><span class="plant-sparkle sparkle-a">✦</span><span class="plant-sparkle sparkle-b">✧</span><div class="plant-illustration" id="plantEmoji" aria-label="Your plant">🌱</div></div>
+          <div class="plant-overview">
+            <div class="plant-stage-row"><span class="stage" id="plantStage">Seedling</span><span class="vitality" id="healthValue">100% vitality</span></div>
+            <h2 id="healthLabel">Growing at your pace</h2>
+            <span class="muted" id="plantMeta">0 growth days</span>
+            <div class="balance"><strong id="points">0</strong><span>GROWTH POINTS</span></div>
+          </div>
+          <div class="progress-track"><div id="growthBar" class="progress-fill"></div></div>
+          <div class="progress-caption"><span id="growthProgressText">Your next bloom awaits</span><span class="plant-progress-label">NEXT STAGE</span></div>
+        </div>
+        <section class="outside-card" aria-label="Real-world weather">
+          <div class="outside-top"><span class="eyebrow">OUTSIDE NOW</span><button id="weatherRefresh" class="mini-icon-btn" type="button" title="Refresh weather" aria-label="Refresh weather">↻</button></div>
+          <div class="outside-main"><div class="weather-symbol" id="weatherIcon">🌤️</div><div class="weather-reading"><strong id="weatherTemp">—°</strong><span id="weatherCondition">Add your city</span></div><div class="weather-tip" id="weatherTip">See the weather where you live.</div></div>
+          <div class="outside-footer"><span id="weatherPlace">No location set</span><button id="weatherLocationToggle" class="text-button" type="button">Set city</button></div>
+          <div class="weather-location-form hidden" id="weatherLocationForm"><input id="weatherCityInput" type="text" maxlength="80" placeholder="Enter city" aria-label="City for local weather"><button id="weatherSaveCity" class="mini-action-btn" type="button">Save</button></div>
+          <div class="weather-attribution"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather by Open-Meteo</a></div>
+        </section>
+        <section class="browsing-card" aria-label="Browsing points">
+          <div class="browsing-top"><div><p class="eyebrow">DIGITAL LIFE</p><h2>Browsing points</h2></div><strong class="browsing-score" id="browsePointsToday">+0</strong></div>
+          <div class="browse-meter"><span id="browseMeterFill"></span></div>
+          <div class="browse-stats"><span><i class="dot useful"></i><b id="browseUsefulMinutes">0m</b> useful</span><span><i class="dot other"></i><b id="browseOtherMinutes">0m</b> not credited</span><span><b id="browseTrackedMinutes">0m</b> tracked</span></div>
+          <p class="browse-note" id="browsePointsNote">Useful pages earn points. Unclear pages stay neutral.</p>
+        </section>
+        <div class="care-row"><div class="care-heading"><span class="eyebrow">A LITTLE CARE</span><span>Choose a moment</span></div><div class="care-actions">
+          <button class="care-action" data-quick="exercise" type="button"><span>🏃</span><b>Move</b></button>
+          <button class="care-action" data-quick="reading" type="button"><span>📚</span><b>Learn</b></button>
+          <button class="care-action" data-quick="hobby" type="button"><span>🎨</span><b>Create</b></button>
+          <button class="care-action" data-quick="social" type="button"><span>💛</span><b>Connect</b></button>
+          <button class="care-action" data-quick="hydration" type="button"><span>💧</span><b>Water</b></button>
+          <button class="care-action" data-quick="rest" type="button"><span>☁️</span><b>Rest</b></button>
+        </div></div>
+        <div class="section-head"><div><p class="eyebrow">TODAY</p><h2>Your next steps</h2></div><span class="net-pill" id="todayNet">±0 today</span></div>
+        <div id="onboardingBanner" class="callout hidden"><span class="callout-icon">🌿</span><div><b>Make it yours</b><p>Set your rhythm and daily goals.</p></div><button class="text-button" data-go="settings">Set up →</button></div>
+        <div id="objectives" class="objectives"></div>
+        <details class="activity-timer-card">
+          <summary><span>⏱️ Activity timer</span><small>Optional</small></summary>
+          <p class="subcopy">Track a real-life activity. Pause whenever you stop.</p>
+          <div class="activity-timer-controls">
+            <label class="field"><span class="field-label">Activity</span><select id="activityType"><option value="studying">Studying</option><option value="exercise">Exercise</option><option value="reading">Reading</option><option value="hobby">Hobby</option><option value="social">Connection</option><option value="rest">Rest / recovery</option><option value="hydration">Hydration</option><option value="coding">Coding</option><option value="writing">Writing</option><option value="creative">Creative work</option><option value="chores">Chores</option><option value="custom">Other</option></select></label>
+            <label class="field"><span class="field-label">Optional label</span><input id="activityLabel" maxlength="80" placeholder="e.g. read a chapter"></label>
+          </div>
+          <div class="activity-metric hidden" id="activityMetric">
+            <div class="activity-timer-controls">
+              <label class="field"><span class="field-label">Completed amount · optional</span><input id="activityQuantity" type="number" inputmode="decimal" min="0" max="100000" step="any" placeholder="e.g. 100" aria-describedby="activityMetricHint"></label>
+              <label class="field"><span class="field-label">Unit</span><select id="activityQuantityUnit"><option value="reps">Repetitions</option><option value="sets">Sets</option><option value="km">Kilometres</option><option value="miles">Miles</option><option value="laps">Laps</option><option value="steps">Steps</option></select></label>
+            </div>
+            <p id="activityMetricHint" class="activity-metric-hint">Add a clear label above, such as “push-ups”. Your first measurement sets a personal benchmark; later improvements can earn a small one-time bonus. Leave this blank when it doesn't fit.</p>
+          </div>
+          <p id="activityTimerStatus" class="activity-timer-status" role="status" aria-live="polite">No activity running. Start only when you're ready; timer rewards have diminishing returns and a daily cap.</p>
+          <div class="activity-timer-actions"><button class="primary-btn" id="startActivityTimer" type="button">Start timer</button><button class="secondary-btn hidden" id="pauseActivityTimer" type="button">Pause</button><button class="secondary-btn hidden" id="resumeActivityTimer" type="button">Resume</button><button class="secondary-btn hidden" id="finishActivityTimer" type="button">Finish & save</button></div>
+        </details>
+        <div class="site-card"><div class="site-top"><span class="site-dot" id="siteDot"></span><div><span class="eyebrow">CURRENT PAGE</span><b id="currentDomain">Checking this page…</b></div><span id="currentCategory" class="category">Learning</span></div><p id="siteHelp">Page assessment stays on this device. Unclear pages stay neutral.</p><div class="page-correction-actions"><button id="markPageUseful" class="secondary-btn" type="button">Mark useful</button><button id="markPageDistracting" class="secondary-btn" type="button">Mark distracting</button><button id="resetPageCategory" class="text-button" type="button">Use automatic</button><button id="allowCurrentFocus" class="text-button" type="button">Allow in Focus</button></div></div>
+      </section>
+
+      <section class="screen" id="screen-focus">
+        <p class="eyebrow">DIGITAL AWARENESS</p><h1>Make room to focus.</h1>
+        <p class="intro">During Focus, points pause completely. Strict blocking stays active so you can stay with what matters.</p>
+        <div class="focus-hero"><div class="focus-symbol">☘</div><div><span class="eyebrow">YOUR SESSION</span><h2 id="focusStatus">Ready when you are</h2><p id="focusDescription">Choose a gentle amount of time to begin.</p></div></div>
+        <div class="duration-picker"><span class="field-label">Session length</span><div class="segmented" id="durationOptions"><button data-duration="25">25 min</button><button data-duration="50" class="selected">50 min</button><button data-duration="90">90 min</button></div></div>
+        <button class="primary-btn full" id="startFocus">Start focus session ↗</button><button class="secondary-btn full hidden" id="endFocus">End session</button>
+        <div class="setting-card"><div class="setting-row"><div><b>Wellbeing check-ins</b><p>Every 20 minutes of active foreground Chrome use, with an hourly hydration + outdoor reset. Prompts still appear during Focus on allowed pages.</p></div><label class="switch"><input id="remindersEnabled" type="checkbox"><span></span></label></div><input id="reminderMinutes" type="hidden" value="20"><div class="reminder-plan"><span>✦ 20 min <b>Check-in</b></span><span>💧 60 min <b>Water + outside</b></span><span>⏳ 5 min <b>Reset window</b></span></div><div class="reminder-actions"><button class="secondary-btn" id="saveReminders">Save settings</button><button class="secondary-btn" id="testReminder">Preview reminder</button></div></div>
+        <div class="fine-print">Focus cannot stop you from disabling this extension. Use Garden Guard for stronger website rules while Chrome is running.</div>
+      </section>
+
+      <section class="screen" id="screen-protect">
+        <p class="eyebrow">DIGITAL PROTECTION</p><h1>Keep your space yours.</h1><p class="intro">Protection is rules-based. AURÉVA does not need its guidance service to block ads or websites.</p>
+        <div class="protection-list">
+          <div class="protection-card"><div class="protection-icon">🚫</div><div class="protection-copy"><b>Ad and tracker filter</b><p>Blocks known ad/tracker requests with a bundled offline ruleset and optional daily community updates. It also hides common, clearly marked ad slots left behind by blocked requests. Some ads will still get through.</p></div><label class="switch"><input id="adBlockEnabled" type="checkbox"><span></span></label></div>
+          <div class="protection-card"><div class="protection-icon">🛡️</div><div class="protection-copy"><b>Adult-site protection</b><p>Blocks a starter list plus an optional daily community adult-domain list. It also locally blurs cards that the page explicitly labels as mature or NSFW. Unlabelled items may not be identified.</p></div><label class="switch"><input id="adultBlocking" type="checkbox"><span></span></label></div>
+          <div class="protection-card"><div class="protection-icon">🔄</div><div class="protection-copy"><b>Maintained community filters</b><p>When enabled and online, downloads capped, maintained OISD ad/tracker and NSFW domain lists to this device, refreshes daily, and sends no browsing history. Bundled rules remain the offline fallback.</p></div><label class="switch"><input id="communityFiltersEnabled" type="checkbox"><span></span></label></div>
+          <div class="community-filter-actions"><button class="secondary-btn" type="button" id="updateCommunityFilters">Update community lists now</button><p class="protection-status" id="communityFilterStatus" role="status" aria-live="polite">Community list status will appear here.</p></div>
+          <div class="protection-card"><div class="protection-icon">🌱</div><div class="protection-copy"><b>Garden Guard</b><p>Allow only sites on your list. This is strict for web pages, not a lock on your whole computer.</p></div><label class="switch"><input id="gardenGuard" type="checkbox"><span></span></label></div>
+          <div class="protection-card"><div class="protection-icon">🐈</div><div class="protection-copy"><b>Distraction guard</b><p>Not just a reminder: after sustained, confidently detected distraction, AURÉVA can redirect the page and block that domain for a cooldown.</p></div><label class="switch"><input id="distractionGuard" type="checkbox"><span></span></label></div>
+          <div class="protection-card"><div class="protection-icon">🧠</div><div class="protection-copy"><b>Block selected AI tools</b><p>Optional domain blocking. It cannot identify AI-written text on arbitrary webpages.</p></div><label class="switch"><input id="aiToolBlocking" type="checkbox"><span></span></label></div>
+          <div class="protection-card"><div class="protection-icon">🐾</div><div class="protection-copy"><b>AI-content labels & pauses</b><p>Shows a short, optional pause after active time on configured AI tools. On other pages, AURÉVA adds a small AI-generated label only when the page itself supplies an explicit disclosure or structured marker. It reports the page's own disclosure, does not independently prove authorship, and leaves uncertain content untouched.</p></div><label class="switch"><input id="aiContentInterruption" type="checkbox"><span></span></label></div>
+          <label class="field ai-pause-threshold"><span class="field-label">Pause after active use</span><select id="aiContentThresholdMinutes"><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label>
+        </div>
+        <section class="intervention-settings" aria-labelledby="interventionHeading">
+          <div class="intervention-heading"><span class="intervention-icon">⛔</span><div><b id="interventionHeading">Distraction stop rules</b><p>Detected feeds / short-video pages receive staged warnings at 5, 7 and 9 active minutes, then follow your saved stop setting at 10. Other distracting pages use the threshold below. Reminders collapse into a small dock; you can snooze nudges, start Focus or pause the current site. No distraction deducts plant points.</p></div></div>
+          <label class="field"><span class="field-label">Intervention strength</span><select id="distractionEnforcement"><option value="block">Stop the page and block it temporarily</option><option value="remind">Reminder only — no temporary block</option></select></label>
+          <div class="intervention-timing">
+            <label class="field"><span class="field-label">Stop after</span><select id="distractionThresholdMinutes"><option value="3">3 active minutes</option><option value="5">5 active minutes</option><option value="8">8 active minutes</option><option value="10">10 active minutes</option><option value="15">15 active minutes</option></select></label>
+            <label class="field"><span class="field-label">Block for</span><select id="distractionCooldownMinutes"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+          </div>
+          <p id="protectionStatus" class="protection-status" role="status" aria-live="polite">Blocked attempts and active stops will appear here.</p>
+        </section>
+        <details class="domain-rules-details">
+          <summary>Advanced domain rules <small>access controls only</small></summary>
+          <p class="domain-rules-explainer">AURÉVA judges page usefulness from eligible on-page signals, local AI review and your corrections. These lists do not mark pages useful, decide points or override your corrections. The allowlist is only for websites permitted during locked Focus or Garden Guard.</p>
+          <label class="field"><span class="field-label">Sites to block <small>one domain per line</small></span><textarea id="blockedDomains" rows="3" placeholder="example.com&#10;social.example"></textarea></label>
+          <label class="field"><span class="field-label">Focus / Garden Guard allowlist <small>explicit access only · blank until you add a site</small></span><textarea id="allowlistDomains" rows="3" placeholder="Add only sites you want available during a lock"></textarea></label>
+          <label class="field"><span class="field-label">AI-tool domains <small>only for optional AI-tool blocking / pause</small></span><textarea id="aiToolDomains" rows="2"></textarea></label>
+        </details>
+        <button class="primary-btn full" id="saveProtection">Save protection rules</button>
+        <div class="fine-print">Ad filters target third-party network requests and may miss first-party ads. A site might lose a legitimate embed if it uses a known ad domain.</div>
+      </section>
+
+      <section class="screen" id="screen-coach">
+        <div class="coach-heading">
+          <p class="eyebrow">YOUR GUIDANCE</p>
+          <h1>Your personal growth companion.</h1>
+          <p class="coach-heading-copy">Understand patterns. Find one useful next step.</p>
+        </div>
+        <section id="coachConsentGate" class="coach-consent-gate hidden" aria-labelledby="coachConsentGateHeading">
+          <div class="gate-icon" aria-hidden="true">🔒</div>
+          <p class="eyebrow">SETUP REQUIRED</p>
+          <h2 id="coachConsentGateHeading">Enable personalised guidance to unlock Coach</h2>
+          <p>Choose once in Settings whether to sync a small progress summary and use hosted AURÉVA Intelligence. Your choice is remembered; no repeated prompts. Plant growth, Focus, protection and local tracking work without it.</p>
+          <button class="primary-btn" type="button" data-go="settings">Review the choice in Settings</button>
+        </section>
+        <div id="coachControls" class="coach-controls hidden">
+        <section class="agent-card" aria-labelledby="agentHeading">
+          <div class="agent-top"><div class="agent-orb" aria-hidden="true">A</div><div class="agent-title"><p class="eyebrow">PERSONAL GUIDANCE</p><h2 id="agentHeading">Your guide</h2><p id="agentStatusLabel" class="agent-state">Off — waiting for you</p></div></div>
+          <div class="agent-toggle-row"><div><b>Allow proactive guidance</b><small>At most 3 decisions per 24 hours</small></div><label class="switch"><input id="agentEnabled" type="checkbox"><span></span></label></div>
+          <details class="coach-info-details"><summary>What your guide can do</summary><p>Review recent activity, understand eligible webpage context with on-device AURÉVA intelligence, offer a gentle nudge, suggest Focus, and build a small daily plan. It cannot change protection rules. It never reads form inputs or private-message bodies.</p></details>
+          <p class="consent-row compact-consent consent-from-setup"><span><b>Sync & intelligence choice is managed in Settings</b><small>The Coach and guide are available after you enable sync and hosted AURÉVA Intelligence in Settings. Your choice is remembered until you change it.</small></span><button class="text-button" type="button" data-go="settings">Open Setup</button></p>
+          <details class="coach-info-details"><summary>How Coach uses data</summary><p>The single Settings choice enables AURÉVA Powerhouse and the small progress sync described there. Each AI request receives only the context needed for that feature; a page-understanding request may include the current page title, headings and a short excerpt. No model selection or API key is required.</p></details>
+          <details class="coach-info-details"><summary>How cloud permission works</summary><p>When hosted AURÉVA Intelligence is enabled and available, eligible Coach, page-review and planning requests may be processed by the configured service. Keep hosted guidance off to prevent hosted model processing.</p></details>
+          <label class="consent-row compact-consent autonomy-consent"><input id="agentAutoFocus" type="checkbox"><span><b>Allow automatic 15-minute Focus</b><small>Only after a high-confidence distraction warning. Cannot override explicit blocks.</small></span></label>
+          <div class="agent-buttons"><button class="primary-btn" id="saveAgentSettings">Save settings</button><button class="secondary-btn" id="runAgentNow">Get guidance</button></div>
+          <details class="coach-advanced-tools"><summary>Advanced tools <small>Preview · no AI call</small></summary><p>This sample only checks the card design. It does not contact the live guidance service or create a real decision.</p><button class="secondary-btn" id="previewAgentAction">Show sample card</button></details>
+          <p id="agentStatus" class="agent-status" role="status" aria-live="polite">Guidance is off. Save your preferences to get started.</p>
+          <div id="agentLatest" class="agent-latest" aria-live="polite"><b>Latest update</b><p>No update yet. Save your preferences, then choose Get guidance.</p></div>
+          <details class="agent-history-details"><summary>Recent thoughts <small>last 3</small></summary><div id="agentHistory" class="agent-history"></div></details>
+          <section class="daily-plan-card" aria-labelledby="dailyPlanHeading">
+            <div class="daily-plan-head"><div><p class="eyebrow">DAILY PLAN</p><h3 id="dailyPlanHeading">Three realistic priorities</h3></div><span class="daily-plan-mark" aria-hidden="true">✦</span></div>
+            <p id="dailyPlanStatus" class="daily-plan-status" role="status" aria-live="polite">Build a plan from your goals and recent progress.</p>
+            <div id="dailyPlanView" class="daily-plan-view"></div>
+            <div class="daily-plan-actions"><button class="secondary-btn" id="createDailyPlan" type="button">Build today's plan</button><button class="primary-btn" id="applyDailyPlan" type="button" disabled>Use priorities</button></div>
+            <details class="agent-learning-details"><summary>Learning & preferences</summary><div class="agent-memory-controls"><p id="agentMemorySummary" class="agent-memory-summary">Preferences are learned from feedback and stored locally.</p><button class="text-btn" id="resetLearningMemory" type="button">Clear memory</button></div></details>
+          </section>
+        </section>
+        <section class="coach-ask-card" aria-labelledby="askAURÉVAHeading">
+          <div class="coach-ask-heading"><div class="coach-flower">A</div><div><p class="eyebrow">PERSONAL GUIDANCE</p><h2 id="askAURÉVAHeading">Ask AURÉVA</h2><p>Get practical help with your routine.</p><span id="aiStatus" class="ai-runtime-status">AURÉVA Powerhouse · ready after setup</span></div><button class="mini-btn" id="testAI" type="button">Check connection</button></div>
+          <label class="field"><span class="field-label">What do you need help with?</span><textarea id="coachQuestion" rows="3" placeholder="Help me plan a balanced evening…"></textarea></label>
+
+          <p id="pageAIConsentStatus" class="ai-feature-status" role="status" aria-live="polite">Page understanding is part of the optional guidance service. Local rules remain active when it is off.</p>
+          <button class="primary-btn full" id="askCoach" disabled>Ask AURÉVA</button>
+          <div id="coachResult" class="coach-result hidden" role="status" aria-live="polite"></div>
+          <details class="coach-info-details coach-privacy-details"><summary>Privacy & limits</summary><p>Your one-time Settings choice controls the small progress sync and hosted AURÉVA Intelligence features described here. Provider credentials stay on the server. Use Data & privacy tools to download or delete your server copy.</p></details>
+        </section>
+        </div>
+      </section>
+      <section class="screen" id="screen-settings">
+        <p class="eyebrow">YOUR STARTING POINT</p><h1>Grow at your pace.</h1><p class="intro">Your data belongs to you. Keep it on this device, or choose a small progress summary sync. The choice is remembered until you change it.</p>
+        <section class="aureva-appearance-card" aria-labelledby="aurevaAppearanceHeading"><div><b id="aurevaAppearanceHeading">Appearance</b><p>Light is the default. Dusk uses the deeper midnight palette with the same periwinkle, lavender and champagne accents.</p></div><label class="field"><span class="field-label">Colour theme</span><select id="aurevaTheme"><option value="light">Light</option><option value="system">Use device setting</option><option value="dark">Dusk</option></select></label></section>
+        <label class="field"><span class="field-label">What does your current routine look like?</span><textarea id="routineNotes" rows="3" placeholder="A realistic picture of your day — no need to make it sound perfect."></textarea></label>
+        <label class="field"><span class="field-label">What would you like to improve?</span><textarea id="goalNotes" rows="2" placeholder="For example: study more consistently, read, exercise, sleep on time…"></textarea></label>
+        <details class="routine-baseline-card">
+          <summary><span>🌱 Your current routine (optional)</span><small>Start where you are · edit any time</small></summary>
+          <p class="subcopy">Use your current routine, not your ideal one. Leave anything blank if you're unsure; unknown does not mean zero. These are only starting estimates, saved on this device, and you can revise them later.</p>
+          <div class="baseline-fields">
+            <label class="field"><span class="field-label">Study / learning per day</span><select id="routineStudyMinutes"><option value="">Not sure / skip</option><option value="0">0 minutes</option><option value="10">About 10 minutes</option><option value="20">About 20 minutes</option><option value="30">About 30 minutes</option><option value="45">About 45 minutes</option><option value="60">About 1 hour</option><option value="90">About 1.5 hours</option><option value="120">About 2 hours</option><option value="180">About 3 hours</option><option value="240">About 4 hours</option></select></label>
+            <label class="field"><span class="field-label">Exercise days per week</span><select id="routineExerciseDays"><option value="">Not sure / skip</option><option value="0">0 days</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">Every day</option></select></label>
+            <label class="field"><span class="field-label">Reading per day</span><select id="routineReadingMinutes"><option value="">Not sure / skip</option><option value="0">0 minutes</option><option value="10">About 10 minutes</option><option value="20">About 20 minutes</option><option value="30">About 30 minutes</option><option value="45">About 45 minutes</option><option value="60">About 1 hour</option><option value="90">About 1.5 hours</option><option value="120">About 2 hours</option><option value="180">About 3 hours</option><option value="240">About 4 hours</option></select></label>
+            <div class="field sleep-baseline-fields"><span class="field-label">Typical sleep window</span><div class="baseline-time-pair"><label><span>Bedtime</span><input id="routineSleepBedtime" type="time" aria-label="Usual bedtime"></label><label><span>Wake-up</span><input id="routineSleepWake" type="time" aria-label="Usual wake-up time"></label></div></div>
+            <div class="sleep-nudge-preference"><div class="setting-row"><div><b>Gentle wind-down reminder</b><p>Once during your sleep window, while you're actively browsing. Never blocks a page or changes plant health.</p></div><label class="switch"><input id="routineSleepNudges" type="checkbox"><span></span></label></div></div>
+            <label class="field"><span class="field-label">Another priority (optional)</span><select id="routineBaselineType"><option value="">Not set / skip</option><option value="studying">Studying / learning</option><option value="exercise">Movement / exercise</option><option value="reading">Reading</option><option value="hobby">Hobby / interests</option><option value="social">Friends / family</option><option value="rest">Rest / recovery</option><option value="hydration">Hydration</option><option value="coding">Coding</option><option value="writing">Writing</option><option value="creative">Creative work</option><option value="chores">Chores / responsibilities</option><option value="custom">Other</option></select></label>
+            <label class="field"><span class="field-label">Usual minutes per day for that priority</span><select id="routineBaselineMinutes"><option value="">Not sure / skip</option><option value="0">0 minutes</option><option value="10">About 10 minutes</option><option value="20">About 20 minutes</option><option value="30">About 30 minutes</option><option value="45">About 45 minutes</option><option value="60">About 1 hour</option><option value="90">About 1.5 hours</option><option value="120">About 2 hours</option><option value="180">About 3 hours</option><option value="240">About 4 hours</option></select></label>
+          </div>
+        </details>
+        <label class="field"><span class="field-label">How should AURÉVA sound?</span><select id="coachTone"><option value="gentle">Gentle and encouraging</option><option value="playful">Playful, with a little humour</option><option value="direct">Direct and practical</option></select></label>
+        <div class="objective-editor"><div class="section-head compact"><div><p class="eyebrow">DAILY OBJECTIVES</p><h2>Three small priorities</h2></div></div>
+          <label class="field"><span class="field-label">How should daily priorities work?</span><select id="dailyObjectiveMode"><option value="adaptive">Adaptive — AURÉVA chooses balanced steps</option><option value="custom">My own three priorities</option></select></label>
+          <p class="subcopy">Adaptive priorities are generated locally from your chosen goals and recent activity. They adjust gently after repeated success; no AI or cloud request is needed.</p>
+          <div id="customObjectiveEditor" class="custom-objective-editor hidden">
+            <label class="field"><span class="field-label">Objective 1</span><input id="objective1" maxlength="100"></label>
+            <label class="field"><span class="field-label">Objective 2</span><input id="objective2" maxlength="100"></label>
+            <label class="field"><span class="field-label">Objective 3</span><input id="objective3" maxlength="100"></label>
+          </div>
+        </div>
+
+        <section class="routine-window-card" aria-labelledby="routineWindowHeading">
+          <div class="section-head compact"><div><p class="eyebrow">ROUTINE AWARENESS</p><h2 id="routineWindowHeading">Protect a time that matters</h2></div></div>
+          <p class="subcopy">Choose one daily window. If a page looks distracting during it, AURÉVA can give one gentle, context-aware nudge. It won't assume every page is wrong or force a block because of this schedule.</p>
+          <div class="setting-row"><div><b>Enable routine window</b><p>Runs locally on this device.</p></div><label class="switch"><input id="routineWindowEnabled" type="checkbox"><span></span></label></div>
+          <label class="field"><span class="field-label">What's this time for?</span><input id="routineWindowLabel" maxlength="50" placeholder="Study time"></label>
+          <div class="intervention-timing"><label class="field"><span class="field-label">Starts</span><input id="routineWindowStart" type="time" value="17:00"></label><label class="field"><span class="field-label">Ends</span><input id="routineWindowEnd" type="time" value="19:00"></label></div>
+          <fieldset class="routine-days"><legend>Repeat on</legend><div class="routine-day-pills">
+            <label><input class="routine-window-day" type="checkbox" value="1" checked><span>Mon</span></label><label><input class="routine-window-day" type="checkbox" value="2" checked><span>Tue</span></label><label><input class="routine-window-day" type="checkbox" value="3" checked><span>Wed</span></label><label><input class="routine-window-day" type="checkbox" value="4" checked><span>Thu</span></label><label><input class="routine-window-day" type="checkbox" value="5" checked><span>Fri</span></label><label><input class="routine-window-day" type="checkbox" value="6" checked><span>Sat</span></label><label><input class="routine-window-day" type="checkbox" value="0" checked><span>Sun</span></label>
+          </div><p class="routine-days-hint">Choose the days this window applies. Times use your device's local timezone.</p></fieldset>
+        </section>
+        <button class="primary-btn full" id="saveProfile">Save my starting point</button>
+        <div class="setting-card data-card"><div class="setting-row"><div><b>Automatic local awareness</b><p>Local awareness runs on this device. If you enable progress sync, only a small progress summary is uploaded. Site names, page content, private notes, settings and AI history stay on this device. AI features send only the context needed for the feature you use.</p></div><span class="status-on">ON</span></div><div class="setting-row"><div><b>Point tracking interval</b><p>Points use active foreground time on confidently useful pages. Rewards taper: typically 1 point per 6 effective minutes in the first hour, 10 minutes in the second, and 20 minutes in hours three and four, with a daily cap and diminishing returns. Points are recorded in the ledger with the reason. Browsing rewards cap at 20 points per local day. The interval below controls how often activity is sampled, not the reward rate; uncertain pages stay neutral.</p></div><select id="pointInterval"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option></select></div><div class="setting-row"><div><b>Automatic browsing points</b><p>Based on active, foreground Chrome use.</p></div><label class="switch"><input id="trackingEnabled" type="checkbox"><span></span></label></div></div>
+        <section class="setting-card sharing-card" aria-labelledby="sharingHeading">
+          <div class="sharing-consent-intro">
+            <p class="eyebrow">ONE-TIME CHOICE</p>
+            <h2 id="sharingHeading">Sync my progress</h2>
+            <p>Choose once. AURÉVA remembers your choice on this device and will not ask again on every visit. You can change it any time in Settings.</p>
+          </div>
+          <label class="consent-row sharing-consent-row" for="sharingConsent"><input id="sharingConsent" type="checkbox"><span><b>Allow progress sync and hosted AURÉVA Intelligence</b><small>One saved choice. A small progress summary syncs; AI tools send only the context needed when you use them. Website names, page content and private notes are not part of the progress sync.</small></span></label>
+          <div class="sharing-choice-actions"><button class="text-button" id="keepLocalChoice" type="button">Keep my data on this device</button></div>
+          <details class="data-consent-details"><summary>Exactly what is shared?</summary>
+            <p>Automatic sync sends a small progress summary: plant totals, health, milestones and up to 90 days of growth dates; up to 240 recent completed life-activity summaries (type, date, duration and points); up to 180 Focus-session summaries (date and duration); daily totals for active minutes, broad browsing categories and points for up to 90 days; and up to 300 completed objective/activity-timer reward entries (category, date, duration and points). No website addresses, domains, page titles or page text are included in this sync.</p>
+            <p>It does not sync your saved routine or goal notes, wellbeing notes or check-ins, custom objectives, extension settings, protection lists, page corrections, AI conversations or memory, passwords, API keys or other credentials. Those remain on this device. The project service operator can access the progress summary stored for your installation. Turning sync off stops new uploads; use Delete my server data to remove the previously synced copy.</p>
+            <p>AI requests are separate from the progress sync. When you use Coach or planning, your prompt and a small relevant context may be sent to the configured external AI processor (currently Ollama); saved goal/routine notes are included only in those explicit requests. When page understanding runs, the current page title, headings and a short excerpt may be sent for that request. Automatic AI decisions send a compact context containing recent activity and Focus types/dates/durations, plant progress, broad browsing-category totals, a few coarse preference/protection flags and count-only feedback signals. They do not send site names, URLs, free-form routine/goal notes or raw browsing history.</p>
+            <p>When you explicitly use AURÉVA Powerhouse for a permitted technical task, the command you submit or a minimal redacted technical-status summary is sent to Groq as an external processing provider. It does not receive browsing history, page text, private notes, raw logs or credentials. The service account owner administers that provider account and remains responsible for applicable privacy requirements. AURÉVA Visual Insight is separate from progress sync and unavailable in this all-ages deployment. It requires a separately permitted adult-only service and administrator-approved adult installation; a self-declared age checkbox cannot unlock it. In an eligible deployment, the selected image and prompt are sent to Google as the external processing provider only after their own preview and confirmation.</p>
+            <p>Your choice is remembered on this device and is not asked again on each visit. Change it any time here. Earlier full-data records from older releases may remain on the server until the first sync replaces the live record or you delete it. That first sync also removes legacy full-data application recovery snapshots. Hosting-provider database backups may retain their own point-in-time copies until the configured backup-retention period expires.</p>
+          </details>
+          <p id="collectionStatus" class="collection-status" role="status" aria-live="polite">Sharing is off. Your data stays on this device.</p>
+          <details class="privacy-tools"><summary>Data &amp; privacy tools</summary>
+            <div class="data-actions"><button class="primary-btn" id="openUserDataDashboard">Open my data dashboard ↗</button><button class="secondary-btn" id="syncDataNow">Sync now</button><button class="secondary-btn" id="exportData">Download my local data</button><button class="secondary-btn" id="downloadServerData">Download my server copy</button><button class="danger-btn" id="deleteRemoteData">Delete my server data</button><button class="danger-btn" id="resetData">Reset local data</button></div>
+          </details>
+        </section>
+
+        <section class="setting-card account-card" aria-labelledby="accountHeading">
+          <div class="section-head compact">
+            <div><p class="eyebrow">YOUR AURÉVA ACCOUNT</p><h2 id="accountHeading">Your progress, under your name.</h2></div>
+          </div>
+          <p class="subcopy">Create an account to keep one shared garden across linked devices. When progress sync is enabled, AURÉVA merges the small progress summary you approved. Signing in alone never enables progress sharing. Private notes, settings and AI history remain on this device. Optional domain-usage research is separate and only sends domain, date, active seconds and broad category after a separate choice.</p>
+          <div id="accountSignedOut">
+            <div class="account-auth-grid">
+              <label class="field"><span class="field-label">Display name</span><input id="accountDisplayName" type="text" maxlength="48" autocomplete="nickname" placeholder="What should AURÉVA call you?"></label>
+              <label class="field"><span class="field-label">Email address</span><input id="accountEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+              <label class="field"><span class="field-label">Password</span><input id="accountPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="At least 10 characters"></label>
+            </div>
+            <div class="account-auth-actions">
+              <button class="primary-btn" id="accountCreate" type="button">Create account</button>
+              <button class="secondary-btn" id="accountSignIn" type="button">Sign in</button>
+              <button class="text-button" id="accountForgot" type="button">Forgot password?</button>
+              <button class="text-button" id="accountResend" type="button">Resend verification</button>
+            </div>
+          </div>
+          <div id="accountSignedIn" class="hidden">
+            <div class="callout account-summary"><span class="callout-icon">✦</span><div><b id="accountIdentity">Signed in</b><p id="accountVerifiedStatus">Your AURÉVA account is active.</p></div></div>
+            <div class="account-auth-actions">
+              <button class="secondary-btn" id="accountRefreshDevices" type="button">Refresh devices &amp; sign-ins</button>
+              <button class="secondary-btn" id="accountSyncNow" type="button">Sync my garden</button>
+              <button class="secondary-btn" id="accountExport" type="button">Export account data</button>
+              <button class="secondary-btn" id="accountSignOut" type="button">Sign out</button>
+            </div>
+
+            <section class="account-research-panel" aria-labelledby="accountResearchHeading">
+              <div class="account-list-heading" id="accountResearchHeading">AURÉVA Intelligence Research</div>
+              <p class="account-research-copy">Optional adult-only research. When you opt in, AURÉVA sends the website domain (not the full URL), local date, active seconds, broad browsing category and a coarse page-purpose label (such as education, reference, work/creation, entertainment or search). It does not send page titles, searches, page text, messages, form contents or private notes. Sensitive-site exclusions are applied before upload.</p>
+              <label class="field"><span class="field-label">Age group</span><select id="accountResearchAgeBand"><option value="18-24">18–24</option><option value="25-34">25–34</option><option value="35-44">35–44</option><option value="45-54">45–54</option><option value="55+">55+</option></select></label>
+              <label class="consent-row account-research-consent" for="accountResearchConsent"><input id="accountResearchConsent" type="checkbox"><span><b>I am 18 or older and agree to AURÉVA Intelligence Research.</b><small>This is optional and separate from garden sync. Research contributions are retained for up to 30 days; reports only show groups of at least 10 participating accounts. Turn this off to stop new uploads and remove your recent identifiable contribution from the live research tables.</small></span></label>
+              <p id="accountResearchStatus" class="account-research-status" role="status" aria-live="polite">Research participation is off.</p>
+            </section>
+            <div class="account-list-heading">Linked devices</div>
+            <div id="accountDevices" class="account-devices" aria-live="polite"></div>
+            <div class="account-list-heading">Active sign-ins</div>
+            <div id="accountSessions" class="account-devices" aria-live="polite"></div>
+            <label class="field"><span class="field-label">Confirm password to delete account</span><input id="accountDeletePassword" type="password" autocomplete="current-password" placeholder="Your current password"></label>
+            <button class="danger-btn full" id="accountDelete" type="button">Delete my AURÉVA account</button>
+          </div>
+          <p id="accountStatus" class="account-status" role="status" aria-live="polite">Account services require an active internet connection.</p>
+          <p class="account-note">Security: passwords are never stored in the extension or exported. An opaque account session token is kept in this browser profile; only its hash is stored by the server. Account garden sync requires the separate progress-sharing permission. Your private notes, settings and AI history are not part of the shared garden.</p>
+        </section>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="AURÉVA sections">
+      <button data-screen="grow" class="nav-item active"><span>🌱</span><small>Grow</small></button>
+      <button data-screen="focus" class="nav-item"><span>☘</span><small>Focus</small></button>
+      <button data-screen="protect" class="nav-item"><span>🛡️</span><small>Protect</small></button>
+      <button data-screen="coach" class="nav-item"><span>✦</span><small>Coach</small></button>
+      <button data-screen="settings" class="nav-item"><span>⚙</span><small>Setup</small></button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="service-config.js"></script>
+  <script src="ai-client.js"></script>
+  <script src="data-collection.js"></script>
+  <script src="account-client.js"></script>
+  <script src="growth-engine.js"></script>
+  <script src="domain-utils.js"></script>
+  <script src="aureva-refresh.js"></script><script src="popup.js"></script><script src="aureva-theme.js"></script>
+</body></html>

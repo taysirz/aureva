@@ -1,0 +1,353 @@
+/* AURÉVA — Celestial Dawn
+   Canonical product palette: midnight blue, periwinkle, soft lavender,
+   champagne gold and warm ivory. Light is the default; Dusk is optional.
+   This is deliberately colourful and expressive without looking like an AI console. */
+:root {
+  color-scheme: light;
+  --celestial-midnight: #18243A;
+  --celestial-periwinkle: #8F91C9;
+  --celestial-lavender: #C7B8E8;
+  --celestial-champagne: #F0D59B;
+  --celestial-ivory: #F5F2EC;
+
+  /* Compatibility tokens used by the inherited interface. */
+  --ink: var(--celestial-midnight);
+  --muted: #655D70;
+  --green: var(--celestial-periwinkle);
+  --green2: var(--celestial-lavender);
+  --leaf: #E9DCC7;
+  --paper: var(--aureva-butter);
+  --line: #D8C7AB;
+  --white: #F0E3CD;
+  --amber: var(--celestial-champagne);
+
+  --aureva-bg: var(--aureva-butter);
+  --aureva-surface: var(--aureva-beige);
+  --aureva-surface-2: var(--aureva-oat);
+  --aureva-lilac: #E8DDF2;
+  --aureva-blue: var(--celestial-periwinkle);
+  --aureva-blue-deep: var(--celestial-midnight);
+  --aureva-gold: var(--celestial-champagne);
+  --aureva-line: #D8C7AB;
+  --aureva-ink: var(--celestial-midnight);
+  --aureva-muted: #655D70;
+
+  /* Supporting Celestial Dawn surfaces: pale butter canvas + oatmeal beige cards.
+     These extend the five canonical brand colours; they do not replace them. */
+  --aureva-butter: #F6E9C8;
+  --aureva-beige: #EFE1C8;
+  --aureva-oat: #E8D9C1;
+  --aureva-input: #FAF0D9;
+}
+
+html, body, #app, .app, main, .screen,
+html.dashboard-mode, html.dashboard-mode body,
+html.miniapp-tab-mode, html.miniapp-tab-mode body {
+  color-scheme: light !important;
+  background: var(--aureva-bg) !important;
+  color: var(--aureva-ink) !important;
+}
+html, body { background-color: var(--aureva-bg) !important; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+.app { background: var(--aureva-bg) !important; box-shadow: none !important; }
+main { background: transparent !important; }
+
+/* Warm porcelain navigation, with the unmistakable midnight/periwinkle mark. */
+.topbar, .bottom-nav, .dashboard-nav,
+html.dashboard-mode .dashboard-nav, html.miniapp-tab-mode .topbar,
+html.miniapp-tab-mode .bottom-nav {
+  background: rgba(239,225,200,.97) !important;
+  border-color: var(--aureva-line) !important;
+  color: var(--aureva-ink) !important;
+  box-shadow: 0 3px 14px rgba(24,36,58,.07) !important;
+  backdrop-filter: blur(12px);
+}
+.brand-mark {
+  display: grid !important; place-items: center !important;
+  position: relative !important; overflow: hidden !important;
+  border: 1px solid var(--celestial-periwinkle) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, var(--celestial-midnight) 5%, #354365 58%, var(--celestial-periwinkle) 120%) !important;
+  color: var(--celestial-ivory) !important;
+  box-shadow: 0 4px 12px rgba(24,36,58,.18) !important;
+  font-size: 18px !important; font-weight: 850 !important; letter-spacing: -1px;
+}
+.brand-mark::after {
+  content: "✦"; position: absolute; top: 3px; right: 5px;
+  color: var(--celestial-champagne); font-size: 9px; line-height: 1;
+}
+.brand b { color: var(--celestial-midnight) !important; letter-spacing: .055em !important; }
+.brand span { color: #69738A !important; }
+
+h1, h2, h3, b, strong, .setting-row b, .protection-copy b,
+.objective b, .daily-plan-item b, .dashboard-feed-row b,
+.dashboard-agent-row b, .dashboard-panel h2, .dashboard-metric strong {
+  color: var(--aureva-ink) !important;
+}
+.eyebrow, .field-label, .dashboard-welcome .eyebrow,
+html.dashboard-mode .dashboard-overview .eyebrow,
+html.dashboard-mode .dashboard-panel .eyebrow {
+  color: #7778AC !important;
+}
+.brand span, .intro, .subcopy, .site-card p, .setting-row p,
+.fine-print, .field-label small, .protection-copy p, .focus-hero p,
+.routine-baseline-card .subcopy, .routine-window-card p,
+.daily-plan-status, .daily-plan-item small, .agent-history-item p,
+.agent-memory-summary, .dashboard-feed-row small, .dashboard-agent-row small,
+.dashboard-agent-row p, .dashboard-empty, .dashboard-privacy {
+  color: var(--aureva-muted) !important;
+}
+
+/* Signature progress panel: midnight depth, periwinkle light and a gold detail. */
+.plant-card {
+  color: var(--celestial-ivory) !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(240,213,155,.34) 0 2px, transparent 3px 100px),
+    radial-gradient(ellipse at 92% 8%, rgba(199,184,232,.30), transparent 44%),
+    linear-gradient(118deg, #18243A 0%, #293653 46%, #62659C 100%) !important;
+  border: 1px solid #7779B8 !important;
+  box-shadow: 0 12px 28px rgba(24,36,58,.19) !important;
+}
+.plant-card:after { background: rgba(245,242,236,.12) !important; border-color: rgba(240,213,155,.38) !important; }
+.plant-orbit { border-color: rgba(199,184,232,.42) !important; }
+.plant-illustration { filter: drop-shadow(0 4px 8px rgba(0,0,0,.16)) !important; }
+.plant-copy, .plant-copy b, .plant-card h2 { color: var(--celestial-ivory) !important; }
+.plant-copy .muted, .progress-caption, .balance span { color: #E4DFF2 !important; }
+.stage {
+  background: var(--celestial-lavender) !important;
+  border: 1px solid rgba(245,242,236,.46) !important;
+  color: var(--celestial-midnight) !important;
+}
+.balance strong { color: var(--celestial-champagne) !important; }
+.progress-track { background: rgba(245,242,236,.27) !important; }
+.progress-fill { background: linear-gradient(90deg, var(--celestial-lavender), var(--celestial-champagne)) !important; }
+
+/* Colour is used with intent: lavender for selection, gold for achievement. */
+.chip, .net-pill, .status-on, .collection-status, .category {
+  background: #EAE5F5 !important; color: var(--celestial-midnight) !important;
+  border: 1px solid #C7B8E8 !important; box-shadow: none !important;
+}
+.callout, .site-card, .duration-picker, .setting-card, .objective,
+.quick-action, .protection-card, .setting-row, .focus-hero,
+.sharing-card, .sharing-card .data-consent-details, .consent-row,
+.coach-result, .privacy-note, .routine-card, .routine-baseline-card,
+.activity-timer-card, .routine-window-card, .intervention-settings,
+.community-filter-actions, .community-filter-actions .protection-status,
+.coach-ask-card, .agent-card, .daily-plan-card, .daily-plan-item,
+.agent-history-item, .agent-latest, .dashboard-metric, .dashboard-panel,
+.dashboard-insights, .dashboard-insights > summary, .dashboard-feed,
+.dashboard-week-chart, .dashboard-empty, .coach-consent-gate, .data-actions,
+.site-card .category, .site-card .site-top, .field, .domain-rules-details,
+html.dashboard-mode .dashboard-metric, html.dashboard-mode .dashboard-panel,
+html.dashboard-mode .dashboard-insights, html.dashboard-mode .intervention-settings,
+html.dashboard-mode .routine-baseline-card, html.dashboard-mode .activity-timer-card,
+html.dashboard-mode .routine-window-card, html.dashboard-mode .coach-ask-card,
+html.miniapp-tab-mode .coach-ask-card, html.miniapp-tab-mode .intervention-settings,
+html.miniapp-tab-mode .routine-baseline-card, html.miniapp-tab-mode .activity-timer-card,
+html.miniapp-tab-mode .routine-window-card {
+  background: var(--aureva-surface) !important;
+  background-image: none !important;
+  border-color: var(--aureva-line) !important;
+  color: var(--aureva-ink) !important;
+  box-shadow: 0 5px 18px rgba(24,36,58,.055) !important;
+}
+.objective, .quick-action { border-radius: 14px !important; }
+.objective { border-left: 3px solid var(--celestial-lavender) !important; }
+.objective:nth-child(3n+2) { border-left-color: var(--celestial-periwinkle) !important; }
+.objective:nth-child(3n) { border-left-color: var(--celestial-champagne) !important; }
+.quick-action:nth-child(4n+1) { background: #E8DDF2 !important; border-color: #C7B8E8 !important; }
+.quick-action:nth-child(4n+2) { background: #E8E9F7 !important; border-color: #B8BAE2 !important; }
+.quick-action:nth-child(4n+3) { background: #F8EBCB !important; border-color: #F0D59B !important; }
+.quick-action:nth-child(4n) { background: #EEE3D7 !important; border-color: #D7CBEA !important; }
+.objective .task-icon, .focus-symbol, .protection-icon, .coach-flower,
+.agent-orb, .daily-plan-mark, .intervention-icon, .gate-icon,
+html.dashboard-mode .intervention-icon, html.dashboard-mode .daily-plan-mark {
+  background: linear-gradient(145deg, #E6DFF4, #D7D6F0) !important;
+  color: var(--celestial-midnight) !important;
+  border: 1px solid rgba(143,145,201,.26) !important;
+  box-shadow: none !important;
+}
+.objective.done { background: #F6EBCD !important; border-color: #E8D69F !important; }
+.objective.done .task-icon { background: var(--celestial-champagne) !important; }
+.objective .task-award { color: #82642A !important; }
+.focus-hero {
+  background: linear-gradient(115deg, #E8E5F6, #DCD8F0 62%, #F6E9C8) !important;
+  border-color: #C7B8E8 !important;
+}
+.dashboard-overview { background: transparent !important; border-color: var(--aureva-line) !important; }
+.dashboard-welcome h1, .dashboard-panel-head h2, .dashboard-metric b { color: var(--aureva-ink) !important; }
+.dashboard-metric span, .dashboard-metric small, .dashboard-panel-head > span,
+.dashboard-welcome p:not(.eyebrow), .dashboard-privacy { color: var(--aureva-muted) !important; }
+.dashboard-metric:nth-child(4n+1) { border-top: 3px solid var(--celestial-periwinkle) !important; }
+.dashboard-metric:nth-child(4n+2) { border-top: 3px solid var(--celestial-lavender) !important; }
+.dashboard-metric:nth-child(4n+3) { border-top: 3px solid var(--celestial-champagne) !important; }
+.dashboard-metric:nth-child(4n) { border-top: 3px solid var(--celestial-midnight) !important; }
+.dashboard-nav .nav-item, .nav-item { color: #69738A !important; }
+.dashboard-nav .nav-item.active, .nav-item.active {
+  background: #E5DFF2 !important; color: var(--celestial-midnight) !important;
+  border-color: var(--celestial-lavender) !important; border-radius: 12px !important;
+}
+.dashboard-feed-row, .dashboard-agent-row, .dashboard-week-chart,
+.dashboard-chart, .dashboard-site-row, .dashboard-activity-row,
+.dashboard-list-row, .agent-toggle-row { border-color: #E4DFF0 !important; }
+.dashboard-feed-row strong { color: #5E60A0 !important; }
+.productive-bar, .legend-productive { background: var(--celestial-periwinkle) !important; }
+.distracting-bar, .legend-distracting { background: #D2A95D !important; }
+.dashboard-insights > summary { color: var(--celestial-midnight) !important; }
+.dashboard-insights > summary::after { background: #E5DFF2 !important; color: var(--celestial-midnight) !important; }
+.agent-status, .ai-feature-status, .ai-runtime-status, .protection-status,
+.activity-timer-status, .activity-metric, .routine-day-pills span,
+.sleep-nudge-preference, .daily-plan-index, .daily-plan-time {
+  background: #EAE1F1 !important; border-color: #D2C8E8 !important; color: var(--celestial-midnight) !important;
+}
+.agent-latest > p, .thought-details p, .agent-history-item p,
+.coach-info-details p, .coach-advanced-tools p { color: var(--aureva-muted) !important; }
+.agent-title h2, .coach-ask-heading h2, .daily-plan-head h3 { color: var(--aureva-ink) !important; }
+.agent-title p.agent-state { color: #5E60A0 !important; }
+.agent-card { border-top: 3px solid var(--celestial-periwinkle) !important; background: linear-gradient(135deg, #F2E6D2, #E9E0F0) !important; }
+.agent-orb { background: var(--celestial-lavender) !important; }
+
+/* Controls: periwinkle is unmistakably visible; midnight gives a confident hover. */
+.icon-btn, .secondary-btn, .mini-btn, .text-button, .text-btn,
+.segmented button, .duration-picker button, .domain-rules-details > summary,
+.data-consent-details > summary {
+  background: #EAE1F1 !important; color: var(--celestial-midnight) !important;
+  border: 1px solid #CFC6E6 !important; box-shadow: none !important;
+}
+.primary-btn, .primary-action, .agent-button, .segmented button.selected {
+  background: var(--celestial-periwinkle) !important; color: var(--celestial-midnight) !important;
+  border: 1px solid var(--celestial-periwinkle) !important;
+  box-shadow: 0 4px 12px rgba(143,145,201,.25) !important;
+}
+.primary-btn:hover:not(:disabled), .primary-action:hover:not(:disabled),
+.agent-button:hover:not(:disabled) { background: var(--celestial-midnight) !important; color: var(--celestial-ivory) !important; border-color: var(--celestial-midnight) !important; }
+.danger-btn { background: #F7E8E7 !important; color: #8C464B !important; border-color: #E7C7C7 !important; }
+button { transition: background-color .14s ease, border-color .14s ease, transform .14s ease !important; }
+button:hover:not(:disabled) { filter: saturate(1.08) !important; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(24,36,58,.11) !important; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
+summary:focus-visible { outline: 2px solid var(--celestial-periwinkle) !important; outline-offset: 2px !important; }
+select, input:not([type=checkbox]):not([type=radio]), textarea,
+.field input, .field textarea, .field select, .setting-row select,
+.consent-row input[type=url], .sharing-card input[type=url],
+.domain-rules-details textarea, .override input {
+  background: var(--aureva-input) !important; color: var(--aureva-ink) !important;
+  border: 1px solid #D5CDE5 !important; caret-color: var(--celestial-periwinkle) !important;
+}
+input::placeholder, textarea::placeholder { color: #8990A4 !important; opacity: 1 !important; }
+input[type=checkbox], input[type=radio] { accent-color: var(--celestial-periwinkle) !important; }
+.collection-status, .status-on, .stage, .chip, .net-pill, .category { box-shadow: none !important; }
+.coach-consent-gate { border: 1px solid var(--celestial-lavender) !important; }
+.optional-checkins, details.optional-checkins, .optional-checkins[open] {
+  background: #E8DDF2 !important; border: 1px solid var(--celestial-lavender) !important;
+  color: var(--celestial-midnight) !important; box-shadow: none !important;
+}
+.optional-checkins > summary { color: var(--celestial-midnight) !important; }
+.optional-checkins > summary small, .optional-checkins .subcopy { color: var(--aureva-muted) !important; }
+.optional-checkins .objective, .optional-checkins .quick-action,
+.optional-checkins button { background: #EAE1F1 !important; color: var(--celestial-midnight) !important; border-color: var(--celestial-lavender) !important; }
+.optional-checkins .objective b, .optional-checkins .quick-action b { color: var(--celestial-midnight) !important; }
+.optional-checkins .objective small, .optional-checkins .quick-action small { color: var(--aureva-muted) !important; }
+.ai-runtime-status { background: #EAE1F1 !important; border-color: #D2C8E8 !important; color: var(--celestial-midnight) !important; }
+.startup-alert { background: #FBF1D9 !important; border-color: var(--celestial-champagne) !important; color: var(--celestial-midnight) !important; }
+.context-selective-consent, .sharing-categories.hidden { display: none !important; }
+
+/* Appearance control. */
+.aureva-appearance-card { margin: 0 0 14px; padding: 13px 14px; border: 1px solid var(--celestial-lavender); border-radius: 14px; background: linear-gradient(120deg,#F7EBCB,#E9DFF0); }
+.aureva-appearance-card .field { margin: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.aureva-appearance-card p { margin-top: 4px; color: var(--aureva-muted); font-size: 10px; line-height: 1.45; }
+.aureva-appearance-card select { margin-top: 7px; width: 100%; }
+
+/* Optional Dusk theme uses the same signature colours against midnight blue. */
+html[data-aureva-theme="dark"] {
+  color-scheme: dark !important;
+  --ink: var(--celestial-ivory) !important;
+  --muted: #D1CBE1 !important;
+  --green: var(--celestial-periwinkle) !important;
+  --green2: var(--celestial-lavender) !important;
+  --leaf: #35415C !important;
+  --paper: var(--celestial-midnight) !important;
+  --line: #4C5872 !important;
+  --white: #26334D !important;
+  --amber: var(--celestial-champagne) !important;
+  --aureva-bg: var(--celestial-midnight);
+  --aureva-surface: #26334D;
+  --aureva-surface-2: #35415C;
+  --aureva-ink: var(--celestial-ivory);
+  --aureva-muted: #D1CBE1;
+  --aureva-line: #4C5872;
+}
+html[data-aureva-theme="dark"], html[data-aureva-theme="dark"] body,
+html[data-aureva-theme="dark"] #app, html[data-aureva-theme="dark"] .app,
+html[data-aureva-theme="dark"] main, html[data-aureva-theme="dark"] .screen,
+html[data-aureva-theme="dark"].dashboard-mode,
+html[data-aureva-theme="dark"].dashboard-mode body,
+html[data-aureva-theme="dark"].miniapp-tab-mode,
+html[data-aureva-theme="dark"].miniapp-tab-mode body {
+  color-scheme: dark !important; background: var(--celestial-midnight) !important; color: var(--celestial-ivory) !important;
+}
+html[data-aureva-theme="dark"] .topbar, html[data-aureva-theme="dark"] .bottom-nav,
+html[data-aureva-theme="dark"] .dashboard-nav {
+  background: rgba(24,36,58,.97) !important; border-color: #4C5872 !important; color: var(--celestial-ivory) !important;
+}
+html[data-aureva-theme="dark"] .brand b, html[data-aureva-theme="dark"] h1,
+html[data-aureva-theme="dark"] h2, html[data-aureva-theme="dark"] h3,
+html[data-aureva-theme="dark"] b, html[data-aureva-theme="dark"] strong,
+html[data-aureva-theme="dark"] .dashboard-welcome h1,
+html[data-aureva-theme="dark"] .dashboard-panel-head h2 { color: var(--celestial-ivory) !important; }
+html[data-aureva-theme="dark"] .brand span, html[data-aureva-theme="dark"] .intro,
+html[data-aureva-theme="dark"] .subcopy, html[data-aureva-theme="dark"] .dashboard-welcome p:not(.eyebrow),
+html[data-aureva-theme="dark"] .dashboard-metric span, html[data-aureva-theme="dark"] .dashboard-metric small,
+html[data-aureva-theme="dark"] .dashboard-privacy, html[data-aureva-theme="dark"] .setting-row p { color: #D1CBE1 !important; }
+html[data-aureva-theme="dark"] .plant-card { border-color: var(--celestial-periwinkle) !important; }
+html[data-aureva-theme="dark"] .stage { background: var(--celestial-lavender) !important; color: var(--celestial-midnight) !important; }
+html[data-aureva-theme="dark"] .dashboard-metric, html[data-aureva-theme="dark"] .dashboard-panel,
+html[data-aureva-theme="dark"] .dashboard-insights, html[data-aureva-theme="dark"] .callout,
+html[data-aureva-theme="dark"] .site-card, html[data-aureva-theme="dark"] .duration-picker,
+html[data-aureva-theme="dark"] .setting-card, html[data-aureva-theme="dark"] .objective,
+html[data-aureva-theme="dark"] .quick-action, html[data-aureva-theme="dark"] .protection-card,
+html[data-aureva-theme="dark"] .setting-row, html[data-aureva-theme="dark"] .focus-hero,
+html[data-aureva-theme="dark"] .sharing-card, html[data-aureva-theme="dark"] .consent-row,
+html[data-aureva-theme="dark"] .coach-result, html[data-aureva-theme="dark"] .privacy-note,
+html[data-aureva-theme="dark"] .routine-baseline-card, html[data-aureva-theme="dark"] .activity-timer-card,
+html[data-aureva-theme="dark"] .routine-window-card, html[data-aureva-theme="dark"] .intervention-settings,
+html[data-aureva-theme="dark"] .coach-ask-card, html[data-aureva-theme="dark"] .agent-card,
+html[data-aureva-theme="dark"] .daily-plan-card, html[data-aureva-theme="dark"] .daily-plan-item,
+html[data-aureva-theme="dark"] .agent-history-item, html[data-aureva-theme="dark"] .agent-latest,
+html[data-aureva-theme="dark"] .domain-rules-details, html[data-aureva-theme="dark"] .aureva-appearance-card,
+html[data-aureva-theme="dark"] .callout, html[data-aureva-theme="dark"] .dashboard-metric {
+  background: #26334D !important; background-image: none !important; border-color: #4C5872 !important;
+  color: var(--celestial-ivory) !important; box-shadow: 0 5px 18px rgba(0,0,0,.15) !important;
+}
+html[data-aureva-theme="dark"] .focus-hero { background: linear-gradient(115deg,#35415C,#484B79) !important; border-color: var(--celestial-periwinkle) !important; }
+html[data-aureva-theme="dark"] .objective .task-icon, html[data-aureva-theme="dark"] .focus-symbol,
+html[data-aureva-theme="dark"] .protection-icon, html[data-aureva-theme="dark"] .coach-flower,
+html[data-aureva-theme="dark"] .agent-orb, html[data-aureva-theme="dark"] .daily-plan-mark,
+html[data-aureva-theme="dark"] .intervention-icon, html[data-aureva-theme="dark"] .gate-icon {
+  background: #465078 !important; border-color: var(--celestial-periwinkle) !important; color: var(--celestial-lavender) !important;
+}
+html[data-aureva-theme="dark"] .nav-item, html[data-aureva-theme="dark"] .dashboard-nav .nav-item { color: #D1CBE1 !important; }
+html[data-aureva-theme="dark"] .nav-item.active, html[data-aureva-theme="dark"] .dashboard-nav .nav-item.active {
+  background: #41486D !important; color: var(--celestial-ivory) !important; border-color: var(--celestial-lavender) !important;
+}
+html[data-aureva-theme="dark"] .icon-btn, html[data-aureva-theme="dark"] .secondary-btn,
+html[data-aureva-theme="dark"] .mini-btn, html[data-aureva-theme="dark"] .text-button,
+html[data-aureva-theme="dark"] .text-btn, html[data-aureva-theme="dark"] .segmented button,
+html[data-aureva-theme="dark"] .duration-picker button, html[data-aureva-theme="dark"] .domain-rules-details > summary {
+  background: #35415C !important; color: var(--celestial-ivory) !important; border-color: #626A8D !important;
+}
+html[data-aureva-theme="dark"] .primary-btn, html[data-aureva-theme="dark"] .primary-action,
+html[data-aureva-theme="dark"] .agent-button, html[data-aureva-theme="dark"] .segmented button.selected {
+  background: var(--celestial-periwinkle) !important; border-color: var(--celestial-periwinkle) !important; color: var(--celestial-midnight) !important;
+}
+html[data-aureva-theme="dark"] select, html[data-aureva-theme="dark"] input:not([type=checkbox]):not([type=radio]),
+html[data-aureva-theme="dark"] textarea, html[data-aureva-theme="dark"] .field input,
+html[data-aureva-theme="dark"] .field textarea, html[data-aureva-theme="dark"] .field select {
+  background: #18243A !important; color: var(--celestial-ivory) !important; border-color: #626A8D !important;
+}
+html[data-aureva-theme="dark"] .dashboard-feed-row, html[data-aureva-theme="dark"] .dashboard-agent-row,
+html[data-aureva-theme="dark"] .dashboard-week-chart, html[data-aureva-theme="dark"] .agent-toggle-row { border-color: #4C5872 !important; }
+html[data-aureva-theme="dark"] .aureva-appearance-card p { color: #D1CBE1 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

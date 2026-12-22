@@ -1,0 +1,13 @@
+# Secrets and private user data
+.env
+.env.*
+!.env.example
+!.env.*.example
+*data-store*.json
+*export*.json
+*backup*.json
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+coverage/

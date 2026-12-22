@@ -1,0 +1,454 @@
+/* AURÉVA mini-app responsive layout. Loaded after legacy theme layers; aureva-shell.css follows for shared shell sizing. */
+html.miniapp-tab-mode {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 100% !important;
+  height: auto !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #A58AD9 #F7EEF7 !important;
+}
+html.miniapp-tab-mode::-webkit-scrollbar { width: 9px !important; }
+html.miniapp-tab-mode::-webkit-scrollbar-track { background: #F7EEF7 !important; }
+html.miniapp-tab-mode::-webkit-scrollbar-thumb { background: #A58AD9 !important; border: 2px solid #F7EEF7 !important; border-radius: 20px !important; }
+html.miniapp-tab-mode body {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  height: auto !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+html.miniapp-tab-mode .app {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 1480px !important;
+  min-height: 100vh !important;
+  height: auto !important;
+  max-height: none !important;
+  margin-inline: auto !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode main {
+  display: block !important;
+  flex: 1 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scrollbar-width: none !important;
+  padding: 0 clamp(10px, 2.6vw, 36px) !important;
+}
+html.miniapp-tab-mode main::-webkit-scrollbar,
+html.miniapp-tab-mode body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+html.miniapp-tab-mode .screen {
+  width: 100% !important;
+  max-width: 1360px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  padding: clamp(14px, 2.2vw, 30px) clamp(8px, 1.8vw, 24px) 34px !important;
+  overflow: visible !important;
+}
+
+/* Header copy can shrink and truncate without pushing actions out of view. */
+html.miniapp-tab-mode .topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  flex: 0 0 72px !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding-inline: clamp(12px, 2.5vw, 28px) !important;
+  gap: 10px !important;
+}
+html.miniapp-tab-mode .brand { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; }
+html.miniapp-tab-mode .brand b { min-width: 0 !important; white-space: nowrap !important; }
+html.miniapp-tab-mode .brand span {
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  line-height: 1.3 !important;
+}
+html.miniapp-tab-mode .brand-mark,
+html.miniapp-tab-mode .icon-btn { flex: 0 0 auto !important; }
+
+/* Task cards: the text column gets the available width; the award never crushes it. */
+html.miniapp-tab-mode .objective {
+  display: grid !important;
+  grid-template-columns: 30px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 9px !important;
+  row-gap: 4px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .objective .task-icon { grid-column: 1 !important; grid-row: 1 / span 2 !important; }
+html.miniapp-tab-mode .objective .task-text {
+  grid-column: 2 !important;
+  grid-row: 1 / span 2 !important;
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+html.miniapp-tab-mode .objective .task-text b,
+html.miniapp-tab-mode .objective .task-text small {
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: manual !important;
+}
+html.miniapp-tab-mode .objective .task-award {
+  grid-column: 3 !important;
+  grid-row: 1 / span 2 !important;
+  justify-self: end !important;
+  align-self: center !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  flex: 0 0 auto !important;
+}
+
+/* Five equal tabs; labels stay on one line even on narrow phone widths. */
+html.miniapp-tab-mode .bottom-nav {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 40 !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  width: 100% !important;
+  max-width: 1480px !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  flex: 0 0 66px !important;
+  padding: 3px 4px 4px !important;
+  margin: 0 auto !important;
+}
+html.miniapp-tab-mode .bottom-nav .nav-item {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: 100% !important;
+  padding: 3px 1px !important;
+  gap: 2px !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+html.miniapp-tab-mode .bottom-nav .nav-item span { font-size: 18px !important; line-height: 1 !important; }
+html.miniapp-tab-mode .bottom-nav .nav-item small {
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  font-size: clamp(9px, 2.7vw, 11px) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  text-overflow: clip !important;
+}
+
+/* Override inherited arbitrary-character wrapping in the mini-app only. */
+html.miniapp-tab-mode .screen :where(p, small, label, span, b, strong, h1, h2, h3, h4, li, summary, button, .muted, .subcopy, .intro) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: manual !important;
+}
+html.miniapp-tab-mode .screen :where(input, select, textarea) { min-width: 0 !important; max-width: 100% !important; }
+
+@media (max-width: 560px) {
+  html.miniapp-tab-mode .topbar { padding-inline: 10px !important; gap: 8px !important; }
+  html.miniapp-tab-mode .brand span { display: block !important; font-size: 10px !important; }
+  html.miniapp-tab-mode main { padding-inline: 8px !important; }
+  html.miniapp-tab-mode .screen { padding-inline: 7px !important; }
+  html.miniapp-tab-mode .bottom-nav { padding-inline: 3px !important; }
+}
+@media (max-width: 360px) {
+  html.miniapp-tab-mode .objective {
+    grid-template-columns: 29px minmax(0, 1fr) !important;
+    align-items: start !important;
+    column-gap: 8px !important;
+    row-gap: 5px !important;
+  }
+  html.miniapp-tab-mode .objective .task-icon { grid-column: 1 !important; grid-row: 1 / span 2 !important; }
+  html.miniapp-tab-mode .objective .task-text { grid-column: 2 !important; grid-row: 1 !important; }
+  html.miniapp-tab-mode .objective .task-award {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    margin-top: 1px !important;
+  }
+  html.miniapp-tab-mode .bottom-nav .nav-item span { font-size: 17px !important; }
+  html.miniapp-tab-mode .bottom-nav .nav-item small { font-size: 9px !important; letter-spacing: -.1px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.miniapp-tab-mode *, html.miniapp-tab-mode *::before, html.miniapp-tab-mode *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Narrow-view layout hardening: one width, one scroll owner, and safe card internals. */
+html.miniapp-tab-mode {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+}
+html.miniapp-tab-mode body {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+html.miniapp-tab-mode #app.app {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 1180px !important;
+  min-height: 100vh !important;
+  height: auto !important;
+  max-height: none !important;
+  margin-inline: auto !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode #app > main {
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 clamp(8px, 2.4vw, 24px) !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  scrollbar-width: none !important;
+}
+html.miniapp-tab-mode #app > main > .screen,
+html.miniapp-tab-mode #app > main > .screen.active {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode #app > main > .screen.active > * {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+/* The document is the sole vertical scrolling surface in the mini-app. */
+html.miniapp-tab-mode #app,
+html.miniapp-tab-mode #app > main,
+html.miniapp-tab-mode #app > main > .screen,
+html.miniapp-tab-mode #app > main > .screen > * {
+  overflow-y: visible !important;
+  overscroll-behavior-y: auto !important;
+}
+html.miniapp-tab-mode #app > main::-webkit-scrollbar,
+html.miniapp-tab-mode body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+/* Keep the growth score as a compact, single-line metric. */
+html.miniapp-tab-mode .plant-hero .plant-overview,
+html.miniapp-tab-mode .plant-hero .balance {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .plant-hero .balance {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: baseline !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+}
+html.miniapp-tab-mode .plant-hero .balance strong {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-size: clamp(25px, 7vw, 30px) !important;
+  line-height: 1 !important;
+}
+html.miniapp-tab-mode .plant-hero .balance span {
+  display: inline-block !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  font-size: clamp(7px, 2.1vw, 8px) !important;
+  letter-spacing: .25px !important;
+  line-height: 1.1 !important;
+}
+@media (max-width: 380px) {
+  html.miniapp-tab-mode .plant-card.plant-hero {
+    grid-template-columns: minmax(72px, 28%) minmax(0, 1fr) !important;
+    column-gap: 9px !important;
+    padding: 13px 12px 12px !important;
+  }
+  html.miniapp-tab-mode .plant-art {
+    min-width: 0 !important;
+    min-height: 112px !important;
+  }
+  html.miniapp-tab-mode .plant-illustration {
+    width: 88px !important;
+    max-width: 100% !important;
+    height: 100px !important;
+    font-size: 68px !important;
+  }
+  html.miniapp-tab-mode .plant-sun {
+    width: 82px !important;
+    height: 82px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+}
+
+/* Outside Now card: reserve a real text column; on very narrow screens put the tip below. */
+html.miniapp-tab-mode .outside-card,
+html.miniapp-tab-mode .outside-main,
+html.miniapp-tab-mode .weather-reading,
+html.miniapp-tab-mode .weather-tip {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .outside-card { width: 100% !important; }
+html.miniapp-tab-mode .outside-main {
+  display: grid !important;
+  grid-template-columns: 42px minmax(58px, .72fr) minmax(0, 1.28fr) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-height: 64px !important;
+}
+html.miniapp-tab-mode .outside-main .weather-symbol {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 0 !important;
+  flex: none !important;
+}
+html.miniapp-tab-mode .outside-main .weather-reading {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html.miniapp-tab-mode .outside-main .weather-reading strong { white-space: nowrap !important; }
+html.miniapp-tab-mode .outside-main .weather-reading span {
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+html.miniapp-tab-mode .outside-main .weather-tip {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: manual !important;
+  line-height: 1.4 !important;
+  padding: 2px 0 !important;
+  overflow: visible !important;
+}
+@media (max-width: 360px) {
+  html.miniapp-tab-mode .outside-card { padding-inline: 12px !important; }
+  html.miniapp-tab-mode .outside-main {
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 9px !important;
+    row-gap: 7px !important;
+    min-height: 0 !important;
+  }
+  html.miniapp-tab-mode .outside-main .weather-symbol { grid-column: 1 !important; grid-row: 1 !important; }
+  html.miniapp-tab-mode .outside-main .weather-reading { grid-column: 2 !important; grid-row: 1 !important; }
+  html.miniapp-tab-mode .outside-main .weather-tip {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    padding: 0 1px 2px !important;
+  }
+}
+
+/* Five compact, equal navigation targets; labels never wrap or clip. */
+html.miniapp-tab-mode #app > .bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 3px 4px 4px !important;
+}
+html.miniapp-tab-mode #app > .bottom-nav .nav-item {
+  display: flex !important;
+  flex: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 2px 0 !important;
+  gap: 2px !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode #app > .bottom-nav .nav-item small {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  font-size: clamp(9px, 2.7vw, 10.5px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.15px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  text-overflow: clip !important;
+}

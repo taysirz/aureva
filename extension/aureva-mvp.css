@@ -1,0 +1,936 @@
+/* AURÉVA MVP presentation layer
+   One shared finishing layer for the popup, full-tab mini-app and dashboard.
+   Celestial Dawn remains the source palette; rose is a restrained supporting accent.
+   Keep this stylesheet last in each page so legacy layers cannot recolour controls inconsistently.
+*/
+:root {
+  color-scheme: light;
+  --aureva-bg: #F5F2EC;
+  --aureva-surface: #FFFEFB;
+  --aureva-surface-soft: #EEEAF5;
+  --aureva-surface-blue: #E9EEF8;
+  --aureva-surface-pink: #F7EAF0;
+  --aureva-ink: #18243A;
+  --aureva-muted: #59657A;
+  --aureva-line: #D9DCE7;
+  --aureva-primary: #8F91C9;
+  --aureva-primary-ink: #18243A;
+  --aureva-lavender: #C7B8E8;
+  --aureva-gold: #F0D59B;
+  --aureva-success: #DDEDE4;
+  --aureva-success-ink: #245A43;
+  --aureva-warning: #F8E9D8;
+  --aureva-warning-ink: #80502E;
+  --aureva-danger: #F7E5E6;
+  --aureva-danger-ink: #873F4B;
+  --aureva-shadow: 0 8px 24px rgba(24, 36, 58, .07);
+  --aureva-radius: 16px;
+  --aureva-control-height: 44px;
+}
+
+html, body {
+  color-scheme: light !important;
+  background: var(--aureva-bg) !important;
+  color: var(--aureva-ink) !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html, body, #app, .app, main, .screen,
+html.dashboard-mode, html.dashboard-mode body,
+html.miniapp-tab-mode, html.miniapp-tab-mode body {
+  color: var(--aureva-ink) !important;
+}
+html, body { min-width: 0 !important; }
+body { background-image: none !important; }
+
+/* The toolbar view gets breathing room; full-tab views stay fluid. */
+html:not(.miniapp-tab-mode):not(.dashboard-mode),
+html:not(.miniapp-tab-mode):not(.dashboard-mode) body {
+  width: 410px !important;
+  min-width: 410px !important;
+}
+html:not(.miniapp-tab-mode):not(.dashboard-mode) .app {
+  width: 410px !important;
+  min-width: 410px !important;
+  height: min(640px, calc(100vh - 8px)) !important;
+  max-height: 600px !important;
+  background: var(--aureva-bg) !important;
+  box-shadow: none !important;
+}
+html.miniapp-tab-mode, html.miniapp-tab-mode body {
+  width: 100% !important;
+  min-width: 0 !important;
+  background: var(--aureva-bg) !important;
+  color: var(--aureva-ink) !important;
+}
+html.miniapp-tab-mode .app {
+  width: min(100%, 1040px) !important;
+  max-width: 1040px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  background: var(--aureva-bg) !important;
+  box-shadow: 0 0 48px rgba(24,36,58,.055) !important;
+}
+html.miniapp-tab-mode main { max-width: 900px !important; }
+html.miniapp-tab-mode .icon-btn { width: 42px !important; height: 42px !important; }
+html.dashboard-mode, html.dashboard-mode body {
+  width: 100% !important;
+  min-width: 0 !important;
+  background: var(--aureva-bg) !important;
+  color: var(--aureva-ink) !important;
+}
+html.dashboard-mode .app {
+  width: 100% !important;
+  min-width: 0 !important;
+  background: var(--aureva-bg) !important;
+}
+
+/* Consistent surfaces and hierarchy. */
+.topbar, .bottom-nav, .dashboard-nav,
+html.dashboard-mode .dashboard-nav,
+html.miniapp-tab-mode .topbar, html.miniapp-tab-mode .bottom-nav {
+  background: rgba(255,254,251,.96) !important;
+  color: var(--aureva-ink) !important;
+  border-color: var(--aureva-line) !important;
+  box-shadow: 0 5px 20px rgba(24,36,58,.07) !important;
+  backdrop-filter: blur(16px);
+}
+.topbar { gap: 12px !important; }
+.brand-mark {
+  display: grid !important;
+  place-items: center !important;
+  background: linear-gradient(145deg, var(--aureva-ink), #555A91) !important;
+  color: #FFFDF8 !important;
+  border: 1px solid rgba(199,184,232,.65) !important;
+  border-radius: 13px !important;
+  box-shadow: 0 5px 14px rgba(24,36,58,.16) !important;
+}
+.brand b, h1, h2, h3, h4,
+.dashboard-welcome h1, .dashboard-panel-head h2,
+.agent-title h2, .coach-ask-heading h2,
+.daily-plan-head h3 {
+  color: var(--aureva-ink) !important;
+  overflow-wrap: break-word;
+}
+.brand span, .muted, .intro, .subcopy, .fine-print,
+.setting-row p, .site-card p, .protection-copy p,
+.dashboard-feed-row small, .dashboard-agent-row small,
+.dashboard-agent-row p, .dashboard-empty, .dashboard-privacy,
+.agent-copy, .agent-memory-summary, .daily-plan-status,
+.agent-history-item p, .thought-details p,
+.coach-info-details p, .coach-advanced-tools p {
+  color: var(--aureva-muted) !important;
+}
+.eyebrow, .field-label, .dashboard-welcome .eyebrow {
+  color: #5E6098 !important;
+  font-weight: 800 !important;
+  letter-spacing: .09em !important;
+}
+h1 { font-size: clamp(22px, 5vw, 27px) !important; line-height: 1.16 !important; letter-spacing: -.035em !important; }
+h2 { font-size: 18px !important; line-height: 1.28 !important; }
+h3 { font-size: 16px !important; line-height: 1.3 !important; }
+.screen { padding: 18px 16px 24px !important; }
+html.miniapp-tab-mode .screen { padding: 24px clamp(12px, 2.6vw, 28px) 32px !important; }
+.screen.active { animation: aureva-screen-in .22s ease both; }
+@keyframes aureva-screen-in {
+  from { opacity: .55; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Restore readable supporting copy: old layers used 7–10px throughout. */
+main .screen :is(p, small, .muted, .intro, .subcopy, .fine-print,
+  .eyebrow, .field-label, .browse-note, .browse-stats,
+  .browse-stats b, .care-heading, .care-action b,
+  .weather-reading span, .weather-tip, .outside-footer,
+  .weather-attribution, .plant-progress-label, .plant-hero .stage,
+  .coach-info-details > summary, .coach-advanced-tools > summary,
+  .agent-history-details > summary, .agent-learning-details > summary,
+  .thought-details summary, .compact-consent, .compact-consent b,
+  .compact-consent small,
+  .plant-hero .vitality, .plant-hero .plant-overview .muted,
+  .plant-hero .balance span, .progress-caption,
+  .objective small, .agent-status, .ai-runtime-status,
+  .ai-feature-status, .protection-status, .activity-timer-status,
+  .activity-metric, .daily-plan-item small, .agent-history-item p,
+  .dashboard-metric span, .dashboard-metric small,
+  .dashboard-panel-head > span, .dashboard-privacy) {
+  font-size: max(11px, 1em) !important;
+  line-height: 1.48 !important;
+}
+.dashboard-panel-head { flex-wrap: wrap !important; min-width: 0; }
+.dashboard-panel-head > span { white-space: normal !important; text-align: right; overflow-wrap: break-word; }
+.dashboard-feed-row, .dashboard-agent-row, .dashboard-week-chart,
+.dashboard-legend, .dashboard-metric, .dashboard-panel { min-width: 0 !important; }
+.dashboard-feed-row > *, .dashboard-agent-row > *, .dashboard-day,
+.dashboard-panel-head > * { min-width: 0 !important; overflow-wrap: break-word; }
+main .screen .eyebrow { font-size: 11px !important; letter-spacing: .1em !important; }
+main .screen .field-label { font-size: 12px !important; }
+.brand span { font-size: 11px !important; }
+
+/* Cards: consistent padding, borders and restrained shadows. */
+:where(.callout, .site-card, .duration-picker, .setting-card,
+  .objective, .quick-action, .protection-card, .setting-row,
+  .focus-hero, .sharing-card, .coach-result, .privacy-note,
+  .routine-card, .routine-baseline-card, .activity-timer-card,
+  .routine-window-card, .intervention-settings,
+  .community-filter-actions .protection-status,
+  .coach-ask-card, .agent-card, .daily-plan-card,
+  .daily-plan-item, .agent-history-item, .agent-latest,
+  .dashboard-metric, .dashboard-panel, .dashboard-insights,
+  .dashboard-feed, .dashboard-week-chart, .coach-consent-gate,
+  .domain-rules-details, .optional-checkins) {
+  border-color: var(--aureva-line) !important;
+  box-shadow: var(--aureva-shadow) !important;
+}
+.plant-card.plant-hero {
+  background:
+    radial-gradient(circle at 14% 15%, rgba(199,184,232,.55), transparent 28%),
+    radial-gradient(circle at 92% 5%, rgba(240,213,155,.32), transparent 28%),
+    linear-gradient(132deg, #18243A 0%, #343D67 56%, #655C9A 100%) !important;
+  border: 1px solid rgba(199,184,232,.48) !important;
+  border-radius: 23px !important;
+  box-shadow: 0 14px 32px rgba(24,36,58,.18) !important;
+}
+.plant-hero .plant-overview h2, .plant-hero .plant-overview b { color: #FFFDF8 !important; }
+.plant-hero .balance strong { color: var(--aureva-gold) !important; }
+.plant-hero .stage, .plant-hero .vitality,
+.plant-hero .plant-overview .muted, .plant-hero .balance span,
+.plant-hero .progress-caption { color: #F3F0FA !important; }
+.plant-hero .progress-fill {
+  background: linear-gradient(90deg, #C7B8E8, #E6BFD0, #F0D59B) !important;
+}
+.outside-card {
+  background: linear-gradient(118deg, #E7F0EF 0%, #E9EDF8 58%, #F5EAF0 100%) !important;
+  border-color: #D4DCE8 !important;
+}
+.outside-card .weather-reading strong { color: var(--aureva-ink) !important; }
+.outside-card .weather-reading span, .outside-card .weather-tip,
+.outside-card .outside-footer { color: #4D5C77 !important; }
+.outside-card.warning {
+  background: linear-gradient(118deg, #F8E9D8, #F7E4E6 60%, #EEE6F6) !important;
+  border-color: #E9C9BC !important;
+}
+.browsing-card { background: var(--aureva-surface) !important; border-color: #D7D1E8 !important; }
+.browsing-score, .net-pill {
+  background: #EAE5F5 !important; color: #3A3D70 !important;
+  border: 1px solid #D1C7E8 !important;
+}
+.browse-meter { background: #E6E3EA !important; }
+.browse-meter span { background: linear-gradient(90deg, #8F91C9, #C7B8E8, #F0D59B) !important; }
+.care-action:nth-child(6n+1) { background: #E7F0E9 !important; border-color: #C8DDCE !important; }
+.care-action:nth-child(6n+2) { background: #E7EEF7 !important; border-color: #CDD9ED !important; }
+.care-action:nth-child(6n+3) { background: #EEE9F7 !important; border-color: #D9CDED !important; }
+.care-action:nth-child(6n+4) { background: #F7E9EF !important; border-color: #EBCFD9 !important; }
+.care-action:nth-child(6n+5) { background: #F8F0DD !important; border-color: #E9D9AF !important; }
+.care-action:nth-child(6n) { background: #EDE9E3 !important; border-color: #DCD5CB !important; }
+.care-action b, .quick-action b { color: var(--aureva-ink) !important; }
+.objective, .quick-action, .protection-card, .setting-card,
+.routine-baseline-card, .activity-timer-card, .routine-window-card,
+.intervention-settings, .coach-ask-card, .agent-card,
+.daily-plan-card, .coach-result, .sharing-card {
+  background: var(--aureva-surface) !important;
+  color: var(--aureva-ink) !important;
+  border-color: var(--aureva-line) !important;
+}
+.objective { border-left: 3px solid var(--aureva-lavender) !important; }
+.objective:nth-child(3n+2) { border-left-color: var(--aureva-primary) !important; }
+.objective:nth-child(3n) { border-left-color: var(--aureva-gold) !important; }
+.objective.done { background: var(--aureva-success) !important; border-color: #C5DDCE !important; }
+.objective.done b, .objective.done .task-award { color: var(--aureva-success-ink) !important; }
+.objective .task-icon, .focus-symbol, .protection-icon,
+.coach-flower, .agent-orb, .daily-plan-mark,
+.intervention-icon, .gate-icon {
+  background: linear-gradient(145deg, #EAE5F5, #E4EAF7) !important;
+  border: 1px solid #D7D1E8 !important;
+  color: #4E518B !important;
+}
+.focus-hero { background: linear-gradient(118deg, #EEEAF7, #E9EEF8 58%, #F7EAF0) !important; }
+.agent-card { border-top: 3px solid var(--aureva-primary) !important; }
+.daily-plan-item { background: var(--aureva-surface-soft) !important; }
+
+/* Controls: clear hierarchy, larger targets and predictable wrapping. */
+button, input, select, textarea { font: inherit; }
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.primary-btn, .secondary-btn, .danger-btn, .mini-btn,
+.text-button, .text-btn, .icon-btn, .mini-icon-btn,
+.mini-action-btn, .segmented button, .duration-picker button,
+.agent-button, .primary-action, .nav-item, .care-action,
+.quick-action, .data-actions button, .agent-buttons button,
+.daily-plan-actions button, .sharing-choice-actions button {
+  min-height: var(--aureva-control-height) !important;
+  padding: 9px 13px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  transition: background-color .18s ease, color .18s ease,
+    border-color .18s ease, box-shadow .18s ease, transform .18s ease !important;
+}
+.icon-btn, .mini-icon-btn {
+  width: 42px !important; min-width: 42px !important;
+  height: 42px !important; padding: 0 !important;
+  display: inline-grid !important; place-items: center !important;
+  background: var(--aureva-surface-soft) !important;
+  color: var(--aureva-ink) !important;
+  border: 1px solid var(--aureva-line) !important;
+}
+.mini-icon-btn { width: 42px !important; min-width: 42px !important; height: 42px !important; }
+.primary-btn, .primary-action, .agent-button,
+.segmented button.selected {
+  background: var(--aureva-primary) !important;
+  color: var(--aureva-primary-ink) !important;
+  border: 1px solid #7F82BE !important;
+  box-shadow: 0 5px 14px rgba(143,145,201,.24) !important;
+}
+.primary-btn:hover:not(:disabled), .primary-action:hover:not(:disabled),
+.agent-button:hover:not(:disabled), .segmented button.selected:hover:not(:disabled) {
+  background: var(--aureva-ink) !important;
+  color: #FFFDF8 !important;
+  border-color: var(--aureva-ink) !important;
+}
+.secondary-btn, .mini-btn, .text-button, .text-btn,
+.segmented button, .duration-picker button,
+.domain-rules-details > summary, .data-consent-details > summary {
+  background: var(--aureva-surface-soft) !important;
+  color: var(--aureva-ink) !important;
+  border: 1px solid #D6D0E7 !important;
+}
+.danger-btn { background: var(--aureva-danger) !important; color: var(--aureva-danger-ink) !important; border: 1px solid #E8C7CE !important; }
+.text-button, .text-btn { padding-inline: 8px !important; background: transparent !important; border-color: transparent !important; box-shadow: none !important; color: #555A9A !important; }
+.primary-btn:disabled, button:disabled { opacity: .52 !important; cursor: not-allowed !important; transform: none !important; }
+button:not(.icon-btn):not(.mini-icon-btn) {
+  min-height: 44px !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  padding: 10px 13px !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+.icon-btn, .mini-icon-btn { min-height: 42px !important; min-width: 42px !important; }
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(0); }
+button:focus-visible, input:focus-visible, textarea:focus-visible,
+select:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(143,145,201,.7) !important;
+  outline-offset: 2px !important;
+}
+
+input:not([type=checkbox]):not([type=radio]), select, textarea,
+.field input, .field select, .field textarea,
+.setting-row select, .sharing-card input[type=url],
+.domain-rules-details textarea, .override input {
+  min-height: var(--aureva-control-height) !important;
+  padding: 10px 12px !important;
+  background: #FFFDF9 !important;
+  color: var(--aureva-ink) !important;
+  border: 1px solid #C9CEDD !important;
+  border-radius: 11px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  max-width: 100%;
+}
+textarea { min-height: 84px !important; resize: vertical; }
+input::placeholder, textarea::placeholder { color: #788397 !important; opacity: 1 !important; }
+input[type=checkbox], input[type=radio] { accent-color: #777ABD !important; }
+.switch { width: 46px !important; height: 26px !important; flex-basis: 46px !important; }
+.switch span:before { width: 18px !important; height: 18px !important; left: 4px !important; top: 4px !important; }
+.switch input:checked + span:before { transform: translateX(20px) !important; }
+
+/* Protect flexible rows from long labels, small windows and translated strings. */
+.hello-row, .section-head, .outside-top, .outside-footer,
+.browsing-top, .plant-stage-row, .care-heading,
+.setting-row, .agent-buttons, .daily-plan-actions,
+.data-actions, .sharing-choice-actions, .control-row,
+.activity-timer-controls, .intervention-timing,
+.outside-main, .browse-stats, .progress-caption {
+  min-width: 0;
+}
+.hello-row, .section-head, .setting-row, .agent-buttons,
+.daily-plan-actions, .data-actions, .sharing-choice-actions,
+.control-row, .activity-timer-controls, .intervention-timing,
+.browse-stats, .progress-caption { flex-wrap: wrap !important; }
+.hello-row > *, .section-head > *, .setting-row > div,
+.agent-buttons > *, .daily-plan-actions > *, .data-actions > *,
+.control-row > *, .activity-timer-controls > *, .intervention-timing > *,
+.browse-stats > *, .progress-caption > * { min-width: 0; }
+.hello-row h1 { max-width: 100% !important; }
+.plant-stage-row { flex-wrap: wrap !important; justify-content: flex-start !important; }
+.plant-stage-row > * { max-width: 100%; }
+.plant-hero .vitality { white-space: normal !important; }
+.plant-card.plant-hero { grid-template-columns: minmax(100px, 34%) minmax(0,1fr) !important; }
+.plant-art { width: 100% !important; max-width: 132px !important; }
+.plant-illustration { max-width: 100% !important; }
+.outside-main { display: grid !important; grid-template-columns: 48px minmax(70px,.65fr) minmax(0,1fr) !important; gap: 10px !important; }
+.weather-tip, .plant-overview, .plant-overview h2,
+.objective .task-text, .protection-copy, .agent-title,
+.daily-plan-item > div, .setting-row > div { min-width: 0 !important; overflow-wrap: break-word; }
+.browse-stats { justify-content: flex-start !important; column-gap: 14px !important; row-gap: 5px !important; }
+.care-actions { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 9px !important; }
+.care-action { min-height: 84px !important; justify-content: center !important; gap: 7px !important; }
+.care-action span { font-size: 24px !important; }
+.quick-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+.activity-timer-controls { display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 12px !important; }
+.intervention-timing { display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 12px !important; }
+.agent-buttons > *, .daily-plan-actions > *, .data-actions > * { flex: 1 1 140px !important; }
+.objective, .protection-card { align-items: flex-start !important; }
+.objective .task-award { white-space: normal !important; }
+.field, .setting-row, .consent-row, .agent-history-item,
+.daily-plan-item, .site-top, .coach-ask-heading { min-width: 0 !important; }
+
+/* Navigation and page-width adaptation. */
+.bottom-nav { gap: 6px !important; }
+.nav-item { min-width: 0 !important; min-height: 56px !important; padding: 6px 4px !important; flex: 1 1 0 !important; }
+.nav-item span { font-size: 21px !important; line-height: 1.05 !important; }
+.nav-item small { font-size: 11px !important; }
+.dashboard-nav .nav-item small, .bottom-nav .nav-item small { font-size: 11px !important; }
+.topbar .brand { min-width: 0 !important; }
+.topbar .brand span { overflow-wrap: break-word; }
+.toast { max-width: min(92vw, 420px) !important; font-size: 13px !important; line-height: 1.45 !important; }
+
+/* Status colours are semantic and readable in both themes. */
+.chip, .net-pill, .stage, .status-on,
+.collection-status, .agent-status, .ai-feature-status,
+.ai-runtime-status, .protection-status, .activity-timer-status,
+.activity-metric, .routine-day-pills span,
+.daily-plan-index, .daily-plan-time {
+  border: 1px solid #D7D2E7 !important;
+  background: var(--aureva-surface-soft) !important;
+  color: #414675 !important;
+  border-radius: 999px !important;
+}
+.status-on, .agent-status:not(.error) { background: var(--aureva-success) !important; color: var(--aureva-success-ink) !important; border-color: #C5DDCE !important; }
+.agent-status.error, .collection-status.error { background: var(--aureva-danger) !important; color: var(--aureva-danger-ink) !important; border-color: #E8C7CE !important; }
+
+/* Dusk uses the same AURÉVA character, not a separate legacy palette. */
+html[data-aureva-theme="dark"] {
+  color-scheme: dark !important;
+  --aureva-bg: #111A2C;
+  --aureva-surface: #202B42;
+  --aureva-surface-soft: #2A3550;
+  --aureva-surface-blue: #26364D;
+  --aureva-surface-pink: #3A2D43;
+  --aureva-ink: #F5F2EC;
+  --aureva-muted: #C0C8D8;
+  --aureva-line: #3B4862;
+  --aureva-primary: #C7B8E8;
+  --aureva-primary-ink: #18243A;
+  --aureva-lavender: #A69BD0;
+  --aureva-gold: #F0D59B;
+  --aureva-success: #23443D;
+  --aureva-success-ink: #D5F0E2;
+  --aureva-warning: #4B3D35;
+  --aureva-warning-ink: #F7D8B5;
+  --aureva-danger: #4B303C;
+  --aureva-danger-ink: #FFD5DC;
+  --aureva-shadow: 0 8px 26px rgba(0,0,0,.16);
+}
+html[data-aureva-theme="dark"],
+html[data-aureva-theme="dark"] body,
+html[data-aureva-theme="dark"] #app,
+html[data-aureva-theme="dark"] .app,
+html[data-aureva-theme="dark"] main,
+html[data-aureva-theme="dark"] .screen,
+html[data-aureva-theme="dark"].miniapp-tab-mode,
+html[data-aureva-theme="dark"].miniapp-tab-mode body {
+  background-color: var(--aureva-bg) !important;
+  background-image: none !important;
+  color: var(--aureva-ink) !important;
+}
+html[data-aureva-theme="dark"] .topbar,
+html[data-aureva-theme="dark"] .bottom-nav,
+html[data-aureva-theme="dark"] .dashboard-nav {
+  background: rgba(24,34,54,.96) !important;
+  color: var(--aureva-ink) !important;
+  border-color: var(--aureva-line) !important;
+}
+html[data-aureva-theme="dark"] :is(.callout, .site-card, .duration-picker,
+  .setting-card, .objective, .quick-action, .protection-card,
+  .setting-row, .focus-hero, .sharing-card, .coach-result,
+  .privacy-note, .routine-baseline-card, .activity-timer-card,
+  .routine-window-card, .intervention-settings, .coach-ask-card,
+  .agent-card, .daily-plan-card, .daily-plan-item,
+  .agent-history-item, .agent-latest, .dashboard-metric,
+  .dashboard-panel, .dashboard-insights, .dashboard-feed,
+  .dashboard-week-chart, .coach-consent-gate, .domain-rules-details,
+  .optional-checkins, .objective.done) {
+  background: var(--aureva-surface) !important;
+  background-image: none !important;
+  color: var(--aureva-ink) !important;
+  border-color: var(--aureva-line) !important;
+}
+html[data-aureva-theme="dark"] :is(.site-card p, .callout p, .objective small,
+  .subcopy, .intro, .fine-print, .field-label small, .setting-row p,
+  .protection-copy p, .focus-hero p, .routine-window-card p,
+  .daily-plan-status, .daily-plan-item small, .agent-history-item p,
+  .agent-memory-summary, .dashboard-empty, .dashboard-privacy,
+  .agent-latest p, .thought-details p, .coach-info-details p) {
+  color: var(--aureva-muted) !important;
+}
+html[data-aureva-theme="dark"] :is(h1,h2,h3,h4,b,strong,
+  .objective b,.setting-row b,.protection-copy b,
+  .dashboard-panel h2,.dashboard-metric strong) { color: var(--aureva-ink) !important; }
+html[data-aureva-theme="dark"] .plant-card.plant-hero {
+  background: linear-gradient(132deg, #18243A 0%, #303B60 58%, #514F79 100%) !important;
+}
+html[data-aureva-theme="dark"] .outside-card {
+  background: linear-gradient(118deg, #253D46, #2D3854 58%, #44364E) !important;
+  border-color: #43566B !important;
+}
+html[data-aureva-theme="dark"] .outside-card.warning {
+  background: linear-gradient(118deg, #51413A, #4C3546 60%, #3A3655) !important;
+}
+html[data-aureva-theme="dark"] .outside-card .weather-reading strong,
+html[data-aureva-theme="dark"] .outside-card .weather-reading span,
+html[data-aureva-theme="dark"] .outside-card .weather-tip,
+html[data-aureva-theme="dark"] .outside-card .outside-footer { color: #F5F2EC !important; }
+html[data-aureva-theme="dark"] input:not([type=checkbox]):not([type=radio]),
+html[data-aureva-theme="dark"] select,
+html[data-aureva-theme="dark"] textarea,
+html[data-aureva-theme="dark"] .field input,
+html[data-aureva-theme="dark"] .field select,
+html[data-aureva-theme="dark"] .field textarea {
+  background: #172239 !important;
+  color: var(--aureva-ink) !important;
+  border-color: #4B5872 !important;
+}
+html[data-aureva-theme="dark"] input::placeholder,
+html[data-aureva-theme="dark"] textarea::placeholder { color: #A8B3C8 !important; }
+html[data-aureva-theme="dark"] .icon-btn,
+html[data-aureva-theme="dark"] .secondary-btn,
+html[data-aureva-theme="dark"] .mini-btn,
+html[data-aureva-theme="dark"] .segmented button,
+html[data-aureva-theme="dark"] .duration-picker button {
+  background: #2A3550 !important; color: #F5F2EC !important; border-color: #4B5872 !important;
+}
+html[data-aureva-theme="dark"] .primary-btn,
+html[data-aureva-theme="dark"] .primary-action,
+html[data-aureva-theme="dark"] .agent-button,
+html[data-aureva-theme="dark"] .segmented button.selected {
+  background: var(--aureva-primary) !important; color: var(--aureva-primary-ink) !important;
+  border-color: var(--aureva-primary) !important;
+}
+html[data-aureva-theme="dark"] .chip,
+html[data-aureva-theme="dark"] .net-pill,
+html[data-aureva-theme="dark"] .stage,
+html[data-aureva-theme="dark"] .agent-status,
+html[data-aureva-theme="dark"] .ai-runtime-status,
+html[data-aureva-theme="dark"] .ai-feature-status,
+html[data-aureva-theme="dark"] .protection-status,
+html[data-aureva-theme="dark"] .activity-timer-status,
+html[data-aureva-theme="dark"] .activity-metric,
+html[data-aureva-theme="dark"] .routine-day-pills span,
+html[data-aureva-theme="dark"] .daily-plan-index,
+html[data-aureva-theme="dark"] .daily-plan-time {
+  background: #2A3550 !important; color: #DCD7F3 !important; border-color: #4B5872 !important;
+}
+html[data-aureva-theme="dark"] .status-on,
+html[data-aureva-theme="dark"] .agent-status:not(.error) { background: #23443D !important; color: #D5F0E2 !important; }
+html[data-aureva-theme="dark"] .agent-status.error,
+html[data-aureva-theme="dark"] .collection-status.error { background: #4B303C !important; color: #FFD5DC !important; }
+
+@media (max-width: 380px) {
+  html:not(.miniapp-tab-mode):not(.dashboard-mode),
+  html:not(.miniapp-tab-mode):not(.dashboard-mode) body,
+  html:not(.miniapp-tab-mode):not(.dashboard-mode) .app {
+    width: 100% !important; min-width: 0 !important;
+  }
+  .screen { padding-inline: 12px !important; }
+  .plant-card.plant-hero { grid-template-columns: minmax(82px, 30%) minmax(0,1fr) !important; }
+  .outside-main { grid-template-columns: 42px minmax(64px,.6fr) minmax(0,1fr) !important; gap: 7px !important; }
+  .care-actions { gap: 6px !important; }
+  .care-action { padding-inline: 5px !important; }
+}
+@media (max-width: 560px) {
+  html.miniapp-tab-mode .topbar { padding-inline: 12px !important; }
+  html.miniapp-tab-mode .screen { padding-top: 18px !important; }
+  .activity-timer-controls { grid-template-columns: minmax(0,1fr) !important; }
+  .quick-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+@media (min-width: 700px) {
+  html.miniapp-tab-mode .care-actions { grid-template-columns: repeat(6, minmax(0,1fr)) !important; }
+  html.dashboard-mode .screen { padding-inline: 24px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* AURÉVA cotton-candy / champagne refresh + full-tab layout corrections. */
+:root {
+  --aureva-bg: #FBF6F9;
+  --aureva-surface: #FFFEFD;
+  --aureva-surface-soft: #F1EAFB;
+  --aureva-surface-blue: #EAF3FC;
+  --aureva-surface-pink: #FCEBF3;
+  --aureva-ink: #2B2441;
+  --aureva-muted: #6C647B;
+  --aureva-line: #E5DCEB;
+  --aureva-primary: #9076CC;
+  --aureva-primary-ink: #FFFFFF;
+  --aureva-lavender: #CDBCF3;
+  --aureva-gold: #E9C77D;
+  --aureva-success: #E5F2EB;
+  --aureva-success-ink: #315E4B;
+  --aureva-warning: #FFF1D9;
+  --aureva-warning-ink: #805B2C;
+  --aureva-danger: #FBE8EF;
+  --aureva-danger-ink: #914A65;
+  --aureva-shadow: 0 10px 28px rgba(67, 48, 96, .085);
+  --aureva-radius: 18px;
+  --aureva-control-height: 46px;
+}
+
+html, body, html.miniapp-tab-mode, html.miniapp-tab-mode body {
+  background: var(--aureva-bg) !important;
+  color: var(--aureva-ink) !important;
+}
+html.miniapp-tab-mode {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 100% !important;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #A58AD9 #F5EAF2 !important;
+}
+html.miniapp-tab-mode body {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode .app {
+  width: 100% !important;
+  max-width: 1120px !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  margin-inline: auto !important;
+  overflow: visible !important;
+  background: var(--aureva-bg) !important;
+}
+html.miniapp-tab-mode main {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+  padding-inline: clamp(10px, 2.5vw, 28px) !important;
+}
+html.miniapp-tab-mode main::-webkit-scrollbar { display: none !important; width: 0 !important; }
+html.miniapp-tab-mode .screen {
+  width: 100% !important;
+  max-width: 1000px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(8px, 2vw, 24px) !important;
+}
+html.miniapp-tab-mode .bottom-nav { width: 100% !important; max-width: 1120px !important; }
+html.miniapp-tab-mode .screen,
+html.miniapp-tab-mode .screen :where(section, article, div, form, fieldset, label, button, p, small, span, b, strong, h1, h2, h3) {
+  min-width: 0 !important;
+}
+
+/* Let normal words wrap at spaces. Break only genuinely unbreakable strings. */
+.screen :where(p, small, label, span, b, strong, h1, h2, h3, li, summary, button, .muted, .subcopy, .intro) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+html.miniapp-tab-mode .screen :where(p, small, label, span, b, strong, h1, h2, h3, li, summary, button, .muted, .subcopy, .intro) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+html.miniapp-tab-mode .screen :where(.field, .setting-row, .callout, .objective, .site-card, .protection-card, .routine-window-card, .sharing-card) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .screen .hello-row h1 { max-width: none !important; }
+html.miniapp-tab-mode .screen .plant-card,
+html.miniapp-tab-mode .screen .outside-card,
+html.miniapp-tab-mode .screen .browsing-card { width: 100% !important; }
+html.miniapp-tab-mode .outside-main { grid-template-columns: 46px minmax(90px, .7fr) minmax(0, 1fr) !important; }
+
+/* Warm, tactile surfaces: lilac, cotton-candy pink, mist blue and champagne. */
+.topbar, .bottom-nav, .dashboard-nav,
+html.miniapp-tab-mode .topbar, html.miniapp-tab-mode .bottom-nav {
+  background: rgba(255, 254, 253, .96) !important;
+  border-color: #E8DDED !important;
+  color: var(--aureva-ink) !important;
+  box-shadow: 0 5px 22px rgba(74, 53, 103, .075) !important;
+}
+.brand-mark { background: linear-gradient(145deg, #514278, #9B82D2 72%, #E8C77D) !important; color: #FFFDFB !important; }
+.brand b, h1, h2, h3, h4 { color: var(--aureva-ink) !important; }
+.eyebrow, .field-label, .dashboard-welcome .eyebrow { color: #8065B7 !important; }
+:where(.callout, .site-card, .duration-picker, .setting-card, .objective, .quick-action,
+.protection-card, .routine-window-card, .sharing-card, .outside-card, .browsing-card,
+.aureva-appearance-card, .activity-timer-card, .coach-card) {
+  border-color: #E7DDEC !important;
+  box-shadow: 0 7px 20px rgba(76, 58, 105, .055) !important;
+}
+.setting-card, .sharing-card, .outside-card, .browsing-card, .duration-picker,
+.objective, .quick-action, .routine-window-card, .aureva-appearance-card {
+  background: linear-gradient(145deg, #FFFEFD, #FBF7FD) !important;
+}
+.callout { background: #F1EAFB !important; border-color: #DDD0F2 !important; }
+.site-card { background: #EAF3FC !important; border-color: #D5E5F5 !important; }
+.focus-hero, .coach-card { background: linear-gradient(120deg, #F1EAFB, #FCEBF3) !important; border-color: #E7D9F1 !important; }
+.focus-symbol, .coach-flower { background: #E3D8F8 !important; color: #5E4A91 !important; }
+.plant-card, .plant-hero {
+  background: radial-gradient(circle at 15% 15%, rgba(229, 195, 255, .24), transparent 37%),
+              radial-gradient(circle at 88% 12%, rgba(245, 211, 139, .2), transparent 32%),
+              linear-gradient(128deg, #292442 0%, #514174 58%, #8668AD 100%) !important;
+  border: 1px solid rgba(215, 197, 245, .65) !important;
+  box-shadow: 0 13px 30px rgba(60, 43, 88, .19) !important;
+}
+.plant-card .balance strong, .plant-card .balance span { color: #FFE4A7 !important; }
+.plant-card .stage, .plant-card .vitality, .plant-card .muted,
+.plant-card .progress-caption, .plant-card .plant-progress-label { color: #F1E9FC !important; }
+.progress-fill { background: linear-gradient(90deg, #C8B3F2, #F29FC5, #F2D28D) !important; }
+.net-pill, .chip, .status-on { background: #F1EAFB !important; color: #5E4A91 !important; border-color: #DED2F1 !important; }
+.nav-item.active { background: linear-gradient(135deg, #EEE7FB, #FCEBF3) !important; color: #5E4A91 !important; }
+.nav-item { color: #82778E !important; }
+.primary-btn, .agent-button, .primary-action {
+  background: linear-gradient(115deg, #8165C1, #A486D7) !important;
+  color: #FFFFFF !important;
+  border: 1px solid #8065BD !important;
+  box-shadow: 0 5px 14px rgba(111, 83, 169, .17) !important;
+}
+.primary-btn:hover, .agent-button:hover, .primary-action:hover { filter: brightness(1.045); }
+.secondary-btn, .mini-btn, .duration-picker button, .segmented button {
+  background: #F1EAFB !important;
+  color: #594584 !important;
+  border: 1px solid #DBCEF1 !important;
+}
+.danger-btn { background: #FBE8EF !important; color: #914A65 !important; border: 1px solid #F1CEDD !important; }
+.text-button { color: #7356AD !important; }
+button, input, select, textarea { accent-color: #9276CC; }
+:where(input, select, textarea) { border-color: #E1D6E8 !important; }
+:where(input, select, textarea):focus { border-color: #9A82D0 !important; box-shadow: 0 0 0 3px rgba(154, 130, 208, .15) !important; }
+
+/* Account card */
+.account-card { background: linear-gradient(145deg, #FFFEFD, #F8F1FC) !important; border: 1px solid #E4D8F0 !important; }
+.account-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.account-auth-grid .field { min-width: 0; }
+.account-auth-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.account-auth-actions button { min-height: 42px; white-space: normal; }
+.account-status { min-height: 22px; margin: 9px 0 0; color: #67548F; font-size: 12px !important; line-height: 1.5 !important; overflow-wrap: break-word !important; }
+.account-device-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid #E9DFEF; }
+.account-device-row > div { flex:1 1 180px; min-width:0; }
+.account-device-row button { flex:0 0 auto; }
+.account-note { padding:11px; border-radius:13px; background:#F0EAF8; color:#665B79; font-size:12px !important; line-height:1.55 !important; }
+
+@media (max-width: 560px) {
+  html.miniapp-tab-mode main { padding-inline: 8px !important; }
+  html.miniapp-tab-mode .screen { padding-inline: 8px !important; }
+  html.miniapp-tab-mode .bottom-nav { padding-inline: 4px !important; }
+  .account-auth-grid { grid-template-columns: minmax(0, 1fr); }
+  .account-auth-actions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen.active { animation: none !important; }
+}
+
+/* Account management additions: readable on the compact popup and full-tab layout. */
+.account-list-heading {
+  margin: 15px 0 4px;
+  color: #7259A6;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .025em;
+}
+.account-device-row > div { overflow-wrap: break-word; }
+.account-device-row .text-button { min-height: 36px; padding: 7px 10px; border-radius: 10px; }
+.account-device-row .text-button:disabled { opacity: .7; cursor: default; }
+.account-card input { min-width: 0; width: 100%; }
+.account-auth-actions button { min-width: 0; }
+
+
+/* Mini-app repair: wider content, natural word wrapping and one intentional scrollbar.
+   Keep this after every historic theme layer; several older rules used overflow-wrap:break-word. */
+html.miniapp-tab-mode .app {
+  width: 100% !important;
+  max-width: 1440px !important;
+  min-width: 0 !important;
+}
+html.miniapp-tab-mode main {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+  padding-inline: clamp(14px, 3vw, 42px) !important;
+}
+html.miniapp-tab-mode .screen {
+  width: 100% !important;
+  max-width: 1320px !important;
+  min-width: 0 !important;
+  padding-inline: clamp(10px, 2.4vw, 34px) !important;
+}
+html.miniapp-tab-mode main::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+html.miniapp-tab-mode body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+html.miniapp-tab-mode .screen :where(p, small, label, span, b, strong, h1, h2, h3, h4, li, summary, button, .muted, .subcopy, .intro, .setting-row > div, .daily-plan-item > div, .agent-memory-summary, .account-note, .account-device-row) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+html.miniapp-tab-mode .screen :where(.setting-row, .daily-plan-item, .account-device-row, .account-auth-grid, .account-auth-actions, .field, .field input, .field select, .field textarea) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .account-auth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html.miniapp-tab-mode .account-auth-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (max-width: 620px) {
+  html.miniapp-tab-mode .account-auth-grid,
+  html.miniapp-tab-mode .account-auth-actions { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* A little more AURÉVA colour: cotton-candy, lilac and warm champagne details. */
+html.miniapp-tab-mode .outside-card {
+  background: linear-gradient(135deg, #EAF3FC 0%, #F2EAFB 58%, #FCEBF3 100%) !important;
+  border-color: #DCCFED !important;
+}
+html.miniapp-tab-mode .browsing-card {
+  background: linear-gradient(135deg, #FFF8FC 0%, #F7EFFB 58%, #FDF3E3 100%) !important;
+  border-color: #EAD6E8 !important;
+}
+html.miniapp-tab-mode .care-action:nth-child(3n + 1) { background: linear-gradient(145deg, #F1EAFB, #E7E9FA) !important; }
+html.miniapp-tab-mode .care-action:nth-child(3n + 2) { background: linear-gradient(145deg, #FCEBF3, #F8E4EF) !important; }
+html.miniapp-tab-mode .care-action:nth-child(3n) { background: linear-gradient(145deg, #FFF6E4, #F7EEDB) !important; }
+html.miniapp-tab-mode .care-action { border-color: #E4D8EB !important; color: #403453 !important; }
+html.miniapp-tab-mode .net-pill,
+html.miniapp-tab-mode .chip { background: linear-gradient(120deg, #F1EAFB, #FCEBF3) !important; border-color: #DFD0ED !important; }
+html.miniapp-tab-mode .plant-card .balance strong { color: #FFE0A0 !important; }
+
+
+/* Full-tab layout guardrails: keep the app fluid and the document as its only scroll owner. */
+html.miniapp-tab-mode {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #A58AD9 #F7EEF7 !important;
+}
+html.miniapp-tab-mode body {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode .app,
+html.miniapp-tab-mode main,
+html.miniapp-tab-mode .screen,
+html.miniapp-tab-mode .screen > * {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .app { max-width: 1480px !important; }
+html.miniapp-tab-mode main {
+  overflow: visible !important;
+  scrollbar-width: none !important;
+  padding-inline: clamp(12px, 2.6vw, 38px) !important;
+}
+html.miniapp-tab-mode .screen {
+  width: 100% !important;
+  max-width: 1360px !important;
+  margin-inline: auto !important;
+  padding: clamp(14px, 2.2vw, 30px) clamp(8px, 1.8vw, 24px) 34px !important;
+  overflow: visible !important;
+}
+html.miniapp-tab-mode .screen :where(p, small, label, span, b, strong, h1, h2, h3, h4, li, summary, button, .muted, .subcopy, .intro, .account-note) {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+}
+html.miniapp-tab-mode .setting-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: clamp(10px, 2vw, 22px) !important;
+  row-gap: 10px !important;
+}
+html.miniapp-tab-mode .setting-row > div,
+html.miniapp-tab-mode .protection-copy,
+html.miniapp-tab-mode .account-device-row > div,
+html.miniapp-tab-mode .callout > div {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html.miniapp-tab-mode .screen :where(input, select, textarea) { min-width: 0 !important; max-width: 100% !important; }
+html.miniapp-tab-mode .account-auth-grid,
+html.miniapp-tab-mode .account-auth-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html.miniapp-tab-mode .account-auth-actions button { min-height: 44px !important; white-space: normal !important; }
+html.miniapp-tab-mode .bottom-nav { max-width: 1480px !important; }
+html.miniapp-tab-mode::-webkit-scrollbar { width: 10px !important; }
+html.miniapp-tab-mode::-webkit-scrollbar-track { background: #F7EEF7 !important; }
+html.miniapp-tab-mode::-webkit-scrollbar-thumb { background: #A58AD9 !important; border: 2px solid #F7EEF7 !important; border-radius: 20px !important; }
+html.miniapp-tab-mode main::-webkit-scrollbar,
+html.miniapp-tab-mode body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+@media (max-width: 680px) {
+  html.miniapp-tab-mode .account-auth-grid,
+  html.miniapp-tab-mode .account-auth-actions { grid-template-columns: minmax(0, 1fr) !important; }
+  html.miniapp-tab-mode .screen { padding-inline: 8px !important; }
+  html.miniapp-tab-mode .setting-row { grid-template-columns: minmax(0, 1fr) auto !important; }
+}
+@media (max-width: 420px) {
+  html.miniapp-tab-mode .setting-row { grid-template-columns: minmax(0, 1fr) !important; }
+  html.miniapp-tab-mode .setting-row > select,
+  html.miniapp-tab-mode .setting-row > .switch { justify-self: start !important; }
+}
+
+/* Warm AURÉVA colour accents: soft cotton-candy surfaces with a restrained celestial-gold highlight. */
+:root {
+  --aureva-pink-soft: #FCEBF3;
+  --aureva-lilac-soft: #F1EAFB;
+  --aureva-blue-soft: #EAF3FC;
+  --aureva-gold-soft: #FFF5DE;
+  --aureva-gold: #C89C45;
+  --aureva-violet: #9076CC;
+}
+.plant-card.plant-hero { box-shadow: 0 18px 42px rgba(52, 37, 83, .16), inset 0 1px rgba(255,255,255,.18) !important; }
+.account-card { background: linear-gradient(145deg, #FFFEFF 0%, #F7F0FC 58%, #FFF4E4 100%) !important; border-color: #E3D4EE !important; }
+.account-summary { border-color: #E6D4ED !important; background: linear-gradient(125deg, #F0E9FB, #FCEBF3 62%, #FFF4DE) !important; }
+.account-card .account-list-heading { color: #7056A3 !important; }
+.account-card .primary-btn { background: linear-gradient(120deg, #8E75C8, #B28BCF) !important; border-color: #9479C9 !important; }
+.account-card .secondary-btn { background: linear-gradient(120deg, #F0EAFB, #FCEBF3) !important; border-color: #E1D2EB !important; color: #493C62 !important; }
+.account-card .danger-btn { background: #FBE8EF !important; border-color: #F0C9D9 !important; color: #914A65 !important; }
+button, .primary-btn, .secondary-btn, .danger-btn, .mini-action-btn { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease !important; }
+button:not(:disabled):active { transform: translateY(1px) scale(.99); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* AURÉVA Intelligence research consent panel. */
+.account-research-panel {
+  margin: 14px 0 10px; padding: 13px; border: 1px solid #E3D7EE; border-radius: 15px;
+  background: linear-gradient(135deg, #FBF7FF 0%, #FFF8F2 100%);
+}
+.account-research-copy, .account-research-status { margin: 5px 0 10px; color: #655A79; font-size: 12px !important; line-height: 1.55 !important; overflow-wrap: break-word !important; }
+.account-research-panel select { width: 100%; min-height: 42px; border: 1px solid #DDD1EB; border-radius: 10px; padding: 9px 11px; background: #FFFEFF; color: #423654; font: inherit; }
+.account-research-consent { display:flex; align-items:flex-start; gap:10px; margin: 10px 0 4px; padding: 10px; border: 1px solid #E7DCEF; border-radius: 12px; background: rgba(255,255,255,.8); }
+.account-research-consent input { flex: 0 0 18px; width:18px; height:18px; margin:2px 0 0; accent-color:#9276CC; }
+.account-research-consent span { min-width:0; display:block; color:#483C5B; font-size:12px; line-height:1.45; }
+.account-research-consent small { display:block; margin-top:4px; color:#716780; font-size:11px; line-height:1.5; }
+.account-research-status { min-height:18px; margin-bottom:0; font-weight:650; }
+.account-research-panel :disabled { opacity:.65; cursor:not-allowed; }

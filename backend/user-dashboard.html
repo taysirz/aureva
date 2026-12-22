@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>AURÉVA · My data</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/dashboard" aria-label="AURÉVA dashboard"><span class="brand-mark">🌱</span><span><b>AURÉVA</b><small>YOUR PERSONAL DATA SPACE</small></span></a>
+      <div class="top-actions"><span id="syncState" class="sync-state">Connecting securely…</span><button id="refreshData" class="button secondary" type="button">Refresh</button></div>
+    </header>
+    <section id="connectPanel" class="connect-panel" aria-live="polite">
+      <div class="plant-illustration">🌿</div><h1>Opening your data space</h1><p id="connectMessage">Verifying your short-lived secure link from the AURÉVA extension…</p>
+      <button id="retryConnect" class="button primary hidden" type="button">Try again</button>
+    </section>
+    <div id="dashboard" class="hidden">
+      <section class="welcome">
+        <div><p class="eyebrow">YOUR AURÉVA RECORDS</p><h1>Your progress, in one place.</h1><p class="subtext">A readable view of the small progress summary saved by your extension. Private notes, page content and AI history stay on your device. Your dashboard session expires automatically.</p></div>
+        <div class="export-actions"><button id="downloadJson" class="button primary" type="button">Download progress backup</button><button id="downloadCsv" class="button secondary" type="button">Download CSV</button><button id="downloadHtml" class="button secondary" type="button">Download HTML report</button><button id="printPdf" class="button secondary" type="button">Print / Save PDF</button></div>
+      </section>
+      <section class="metrics" aria-label="Progress overview">
+        <article class="metric"><span>Growth points</span><b id="growthPoints">—</b><small>Current saved total</small></article>
+        <article class="metric"><span>Plant health</span><b id="plantHealth">—</b><small>Current saved state</small></article>
+        <article class="metric"><span>Growth days</span><b id="growthDays">—</b><small>Qualifying days recorded</small></article>
+        <article class="metric"><span>Activity records</span><b id="activityCount">—</b><small>Saved activity entries</small></article>
+        <article class="metric"><span>Productive browsing</span><b id="productiveWeek">—</b><small>Minutes · last 7 days</small></article>
+        <article class="metric"><span>Recovery snapshots</span><b id="snapshotCount">—</b><small>Dated server copies</small></article>
+      </section>
+      <section class="panel-grid">
+        <article class="panel wide"><div class="panel-heading"><div><p class="eyebrow">YOUR LAST SEVEN DAYS</p><h2>Browsing balance</h2><p class="subtext">Foreground browsing minutes saved by AURÉVA. Categories are estimates, not judgements about intent.</p></div><span id="weeklyTotal" class="pill">— minutes</span></div><div id="weeklyChart" class="weekly-chart" role="img" aria-label="Seven-day productive, distracting and neutral browsing activity"></div><div class="chart-legend"><span><i class="legend-dot productive"></i> Helpful</span><span><i class="legend-dot distracting"></i> Possible distraction</span><span><i class="legend-dot neutral"></i> Neutral</span></div><div id="weeklyAccessibleSummary" class="sr-only" aria-live="polite"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">LIFE GROWTH</p><h2>Activities & balance</h2></div></div><div id="lifeActivitySummary" class="simple-list"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PRIVACY</p><h2>What stays local</h2></div></div><div id="aiLearningSummary" class="simple-list"></div></article>
+        <article class="panel wide"><div class="panel-heading"><div><p class="eyebrow">RECENT PROGRESS</p><h2>Synced progress history</h2></div><span id="recordRange" class="pill">Latest progress summary</span></div><div class="table-tools"><label class="search-control"><span class="sr-only">Search activity</span><input id="activitySearch" type="search" maxlength="160" placeholder="Search activity type or category…"></label><label class="filter-control"><span class="sr-only">Filter activity type</span><select id="activityKind"><option value="all">All records</option><option value="activity">Life activities</option><option value="points">Browsing points</option><option value="objective">Objectives</option><option value="focus">Focus sessions</option><option value="browsing">Daily browsing</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Activity</th><th>Type</th><th>Date</th><th>Duration</th><th>Points</th></tr></thead><tbody id="activityRows"></tbody></table></div><div class="table-pagination"><span id="activityPageInfo" class="subtext">Page 1</span><div><button id="activityPrev" class="button secondary" type="button" disabled>Previous</button><button id="activityNext" class="button secondary" type="button" disabled>Next</button></div></div><p id="activityEmpty" class="empty hidden">No matching activity records were found.</p></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">YOUR LOCAL DATA</p><h2>Notes & preferences</h2></div></div><div id="routineList" class="simple-list"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">DIGITAL HABITS</p><h2>Browsing summaries</h2></div></div><div id="browsingSummary" class="simple-list"></div></article>
+        <article class="panel wide"><div class="panel-heading"><div><p class="eyebrow">RECOVERY HISTORY</p><h2>Saved restore points</h2><p class="subtext">Weekly snapshots preserve previous versions of your progress summary. Download any available restore point as JSON.</p></div><span id="historyCount" class="pill">Loading history…</span></div><div id="snapshotList" class="snapshot-list"></div></article>
+        <article class="panel wide"><div class="panel-heading"><div><p class="eyebrow">DATA LIBRARY</p><h2>Synced progress records</h2><p class="subtext">Browse only the progress fields included in your sync choice. Other local data is not uploaded.</p></div></div><label class="search-control library-search"><span class="sr-only">Search data categories</span><input id="librarySearch" type="search" maxlength="100" placeholder="Find a data category…"></label><div id="dataLibrary" class="data-library"></div></article>
+      </section>
+      <footer><span id="savedAt">Last saved —</span><span>Only this installation's dataset is shown here.</span></footer>
+    </div>
+  </main>
+  <script src="/dashboard-analytics.js"></script>
+  <script src="/dashboard.js"></script>
+</body>
+</html>
