@@ -20,7 +20,7 @@ async function wait(base,child){const until=Date.now()+10000;while(Date.now()<un
    const status=await fetch(`${base}/v1/product-intelligence/status`,{headers:h}).then(r=>r.json());assert.equal(status.available,true);
    const secondUserStatus=await fetch(`${base}/v1/product-intelligence/status`,{headers:secondUserHeaders}).then(r=>r.json());assert.equal(secondUserStatus.available,true);
    const noIdentityStatus=await fetch(`${base}/v1/product-intelligence/status`).then(r=>r.json());assert.equal(noIdentityStatus.available,false);
-   const consent={dataConsentVersion:5,dataConsentAt:new Date().toISOString()};
+   const consent={dataConsentVersion:6,dataConsentAt:new Date().toISOString()};
    const command=await fetch(`${base}/v1/product-intelligence/command`,{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({...consent,command:'Snooze all notifications for 30 minutes'})});
    assert.equal(command.status,200);const proposal=await command.json();assert.equal(proposal.proposal.action,'snooze_notifications');assert.equal(proposal.proposal.requiresConfirmation,true);assert.equal(proposal.execution,'not-executed; user-confirmation-required');
    const diag=await fetch(`${base}/v1/product-intelligence/diagnose`,{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({...consent,snapshot:{extensionVersion:'1.0.0',backendStatus:'online',databaseStatus:'healthy',syncStatus:'pending',pendingSync:true,lastErrorCode:'none',rawLog:'must not be passed'}})});

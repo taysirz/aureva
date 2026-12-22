@@ -40,6 +40,9 @@ CLOUDFLARE_ACCOUNT_ID=<32-character-cloudflare-account-id>
 CLOUDFLARE_API_TOKEN=<private-workers-ai-api-token>
 CLOUDFLARE_AI_MODEL=@cf/openai/gpt-oss-20b
 AI_GROQ_FALLBACK_ENABLED=true
+GROQ_AI_FALLBACK_OWNER_APPROVED=true
+GROQ_AI_FALLBACK_PER_MINUTE_LIMIT=5
+GROQ_AI_FALLBACK_PER_DAY_LIMIT=40
 GROQ_AI_MODEL=openai/gpt-oss-20b
 ```
 
@@ -49,7 +52,10 @@ This avoids requiring a second Groq key but means main-AI fallback and Product I
 share the same Groq account limits.
 
 Cloudflare daily-allocation exhaustion (HTTP 429), billing exhaustion (HTTP 402), capacity
-errors, timeouts and transient 5xx/network failures automatically trigger one Groq attempt.
+errors, timeouts and transient 5xx/network failures automatically trigger one Groq attempt,
+but only after the adult service owner sets `GROQ_AI_FALLBACK_OWNER_APPROVED=true`. The
+fallback is capped at 5 requests per minute and 40 per day per running backend instance.
+These are AURÉVA guardrails, not a replacement for provider account-level limits.
 Invalid Cloudflare credentials and invalid model/request errors do not silently fall back.
 On Cloudflare's Free plan, the daily Workers AI allocation is 10,000 Neurons; requests fail
 when exhausted. Avoid enabling paid overages unless the service owner explicitly chooses them.

@@ -1,7 +1,7 @@
 // AURÉVA 4.3.0 — one-time remembered choice and bounded progress-only sync.
 (() => {
   'use strict';
-  const CONSENT_VERSION = 5;
+  const CONSENT_VERSION = 6;
   const serviceConfig = globalThis.AurevaServiceConfig || {};
   const DEFAULT_ENDPOINT = String(serviceConfig.endpoint || (serviceConfig.mode === 'local' ? 'http://127.0.0.1:8787' : '')).trim();
   const LOCAL_ENDPOINTS = new Set(['http://127.0.0.1:8787','http://localhost:8787','http://[::1]:8787']);

@@ -21,7 +21,7 @@ const SNAPSHOT_INTERVAL_HOURS = Math.max(1, Math.min(720, Number(process.env.AUR
 const SNAPSHOT_RETENTION_DAYS = Math.max(0, Math.min(3650, Number(process.env.AUREVA_SNAPSHOT_RETENTION_DAYS ?? 365)));
 const configuredMaxJsonBytes = Number(process.env.AUREVA_MAX_JSON_BYTES || 8 * 1024 * 1024);
 const MAX_BYTES = Number.isFinite(configuredMaxJsonBytes) ? Math.max(1024 * 1024, Math.min(16 * 1024 * 1024, Math.floor(configuredMaxJsonBytes))) : 8 * 1024 * 1024;
-const DATA_CONSENT_VERSION = 5;
+const DATA_CONSENT_VERSION = 6;
 const OLLAMA_API_KEY = String(process.env.OLLAMA_API_KEY || '').trim();
 const AI_PROVIDER = ['local', 'cloud', 'cloudflare', 'hybrid'].includes(String(process.env.AI_PROVIDER || 'local').toLowerCase())
   ? String(process.env.AI_PROVIDER || 'local').toLowerCase() : 'local';
@@ -33,6 +33,10 @@ const CLOUDFLARE_AI_MODEL = String(process.env.CLOUDFLARE_AI_MODEL || '@cf/opena
 const GROQ_AI_API_KEY = String(process.env.GROQ_AI_API_KEY || process.env.GROQ_PRODUCT_API_KEY || '').trim();
 const GROQ_AI_MODEL = String(process.env.GROQ_AI_MODEL || 'openai/gpt-oss-20b').trim().slice(0, 120) || 'openai/gpt-oss-20b';
 const GROQ_AI_FALLBACK_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.AI_GROQ_FALLBACK_ENABLED ?? 'true'));
+const GROQ_AI_FALLBACK_OWNER_APPROVED = /^(1|true|yes|on)$/i.test(String(process.env.GROQ_AI_FALLBACK_OWNER_APPROVED || 'false'));
+const GROQ_AI_FALLBACK_PER_MINUTE_LIMIT = Math.max(1, Math.min(20, Number(process.env.GROQ_AI_FALLBACK_PER_MINUTE_LIMIT || 5)));
+const GROQ_AI_FALLBACK_PER_DAY_LIMIT = Math.max(1, Math.min(100, Number(process.env.GROQ_AI_FALLBACK_PER_DAY_LIMIT || 40)));
+const groqAIFallbackUsage = [];
 const CLOUD_AI_PROVIDER = AI_PROVIDER === 'cloudflare' ? 'cloudflare' : 'ollama';
 const LOCAL_OLLAMA_MODEL = String(process.env.LOCAL_OLLAMA_MODEL || 'qwen2.5:3b').trim().slice(0, 100) || 'qwen2.5:3b';
 // This service calls Ollama's hosted HTTPS API directly, which expects the hosted model ID
@@ -111,7 +115,20 @@ function cloudProviderLabel() { return 'Ollama Cloud'; }
 function cloudflareApiConfigured() {
   return /^[a-f0-9]{32}$/i.test(CLOUDFLARE_ACCOUNT_ID) && looksLikeConfiguredSecret(CLOUDFLARE_API_TOKEN);
 }
-function groqAIFallbackConfigured() { return GROQ_AI_FALLBACK_ENABLED && looksLikeConfiguredSecret(GROQ_AI_API_KEY); }
+function groqAIFallbackConfigured() {
+  return GROQ_AI_FALLBACK_ENABLED && GROQ_AI_FALLBACK_OWNER_APPROVED && looksLikeConfiguredSecret(GROQ_AI_API_KEY);
+}
+function consumeGroqAIFallbackQuota(now = Date.now()) {
+  const recent = groqAIFallbackUsage.filter(timestamp => now - timestamp < 24 * 60 * 60 * 1000);
+  const minuteCount = recent.filter(timestamp => now - timestamp < 60_000).length;
+  if (recent.length >= GROQ_AI_FALLBACK_PER_DAY_LIMIT || minuteCount >= GROQ_AI_FALLBACK_PER_MINUTE_LIMIT) {
+    groqAIFallbackUsage.splice(0, groqAIFallbackUsage.length, ...recent);
+    return false;
+  }
+  recent.push(now);
+  groqAIFallbackUsage.splice(0, groqAIFallbackUsage.length, ...recent);
+  return true;
+}
 function aiProviderReadyFromConfig() {
   if (AI_PROVIDER === 'cloud') return cloudApiKeyConfigured();
   if (AI_PROVIDER === 'cloudflare') return cloudflareApiConfigured() || groqAIFallbackConfigured();
@@ -515,6 +532,9 @@ async function callCloudflareWithGroqFallback(messages, settings = {}) {
     return await callAIProvider('cloudflare', messages, settings);
   } catch (primaryError) {
     if (!shouldFailOverFromCloudflare(primaryError) || !groqAIFallbackConfigured()) throw primaryError;
+    if (!consumeGroqAIFallbackQuota()) {
+      throw new AIRequestError('Cloudflare Workers AI is unavailable and the shared Groq backup allowance has been reached. Please try again after its usage window resets.', 429);
+    }
     console.warn(`[AURÉVA AI] Cloudflare Workers AI unavailable (HTTP ${Number(primaryError.status) || 'network'}); using Groq fallback.`);
     try {
       const fallback = await callAIProvider('groq', messages, settings);
@@ -1063,7 +1083,7 @@ const server = http.createServer(async (req,res) => {
       const primaryConfigured = primaryAIReadyFromConfig();
       const fallbackConfigured = AI_PROVIDER === 'cloudflare' && groqAIFallbackConfigured();
       const aiReady = primaryConfigured || fallbackConfigured;
-      return send(res,200,{ok:true,ready:databaseHealthy && aiReady,service:'aureva-public-api',mode:'public',serviceMode:'public',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured:aiReady,primaryConfigured,cloudProvider:CLOUD_AI_PROVIDER,cloudConfigured:AI_PROVIDER==='cloudflare'?cloudflareApiConfigured():cloudApiKeyConfigured(),fallbackProvider:AI_PROVIDER==='cloudflare'?'groq':null,fallbackEnabled:AI_PROVIDER==='cloudflare'&&GROQ_AI_FALLBACK_ENABLED,fallbackConfigured,visualInsight: { ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:true});
+      return send(res,200,{ok:true,ready:databaseHealthy && aiReady,service:'aureva-public-api',mode:'public',serviceMode:'public',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured:aiReady,primaryConfigured,cloudProvider:CLOUD_AI_PROVIDER,cloudConfigured:AI_PROVIDER==='cloudflare'?cloudflareApiConfigured():cloudApiKeyConfigured(),fallbackProvider:AI_PROVIDER==='cloudflare'?'groq':null,fallbackEnabled:AI_PROVIDER==='cloudflare'&&GROQ_AI_FALLBACK_ENABLED,fallbackConfigured,fallbackOwnerApproved:GROQ_AI_FALLBACK_OWNER_APPROVED,fallbackPerMinuteLimit:GROQ_AI_FALLBACK_PER_MINUTE_LIMIT,fallbackPerDayLimit:GROQ_AI_FALLBACK_PER_DAY_LIMIT,visualInsight: { ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:true});
     }
     const local = await probeLocalOllama();
     const primaryConfigured = AI_PROVIDER === 'cloudflare' ? cloudflareApiConfigured()

@@ -43,6 +43,7 @@ async function runScenario(cloudflareStatus, expectedProvider, expectedFallback)
       AI_GROQ_FALLBACK_ENABLED: 'true',
       GROQ_PRODUCT_API_KEY: 'mock-groq-fallback-key',
       GROQ_PRODUCT_ACCOUNT_OWNER_APPROVED: 'false',
+      GROQ_AI_FALLBACK_OWNER_APPROVED: 'true',
       GROQ_API_KEY: 'legacy-generic-key-must-be-ignored',
       MOCK_CLOUDFLARE_STATUS: String(cloudflareStatus),
       MOCK_CLOUDFLARE_TOKEN: 'mock-cloudflare-token',
@@ -64,7 +65,7 @@ async function runScenario(cloudflareStatus, expectedProvider, expectedFallback)
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        dataConsentVersion: 5,
+        dataConsentVersion: 6,
         dataConsentAt: new Date().toISOString(),
         allowCloudFallback: true
       })

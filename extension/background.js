@@ -28,7 +28,7 @@ const DEFAULT_AI_MEMORY = () => ({ version: 4, initializedAt: null, totalFeedbac
 let aiAgentInFlight = false;
 const CENTRAL_SYNC_SUCCESS_INTERVAL = 30 * 60 * 1000;
 const CENTRAL_SYNC_FAILURE_INTERVAL = 15 * 60 * 1000;
-function hasCurrentDataConsent(s) { const dc = s?.profile?.dataCollection || {}; return Boolean(dc.enabled === true && dc.consentAt && Number(dc.consentVersion) === Number(AurevaData?.CONSENT_VERSION || 5)); }
+function hasCurrentDataConsent(s) { const dc = s?.profile?.dataCollection || {}; return Boolean(dc.enabled === true && dc.consentAt && Number(dc.consentVersion) === Number(AurevaData?.CONSENT_VERSION || 6)); }
 let centralSyncInFlight = false;
 let accountProgressSyncInFlight = null;
 const GROWTH_MINUTES_PER_DAY = 20;
@@ -2017,7 +2017,7 @@ async function completeVisualInsightProviderRequest(pending) {
   const response = await AurevaAI.request('/v1/visual-insight/visual-inspect', {
     method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({
-      dataConsentVersion:Number(AurevaData?.CONSENT_VERSION || 5), dataConsentAt:pending.consentAt,
+      dataConsentVersion:Number(AurevaData?.CONSENT_VERSION || 6), dataConsentAt:pending.consentAt,
       task:pending.task, image:{mimeType:pending.mimeType,data:pending.data}, question:''
     }), signal:AbortSignal.timeout(55000)
   }, requestState);

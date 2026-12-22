@@ -1,25 +1,29 @@
 # AURÉVA — provider responsibilities
 
-Retained for reference. This describes the inherited provider routes, not a new AURÉVA visual-classification system.
+This describes the current hosted-AI routing. Provider names belong in accurate privacy notices and service diagnostics, not in the main product branding.
 
-The providers have separate jobs. Do not change one provider to take over another provider's workload.
+## Cloudflare Workers AI — primary user and browsing intelligence
 
-## Ollama — user and browsing intelligence
+Cloudflare Workers AI owns hosted page understanding/classification, Coach, personal routine planning and proactive behaviour interpretation in public deployments. The primary model is `@cf/openai/gpt-oss-20b`. Requests require the current affirmative AURÉVA data-sharing choice.
 
-Ollama owns existing page understanding/classification, Coach, personal routine planning and proactive behaviour interpretation. The generic hosted AI route is pinned to Ollama in 4.2.3. The extension never stores an Ollama key.
+## Groq — automatic backup and Product Intelligence
 
-## Groq — Product Intelligence
+Groq is the automatic backup for Cloudflare Workers AI when the Cloudflare daily allocation is exhausted or Cloudflare has a temporary capacity, network or server failure. The adult service owner must explicitly approve this backup using `GROQ_AI_FALLBACK_OWNER_APPROVED=true`; it has an AURÉVA cap of 5 requests per minute and 40 per day per running backend instance.
 
-Groq owns two new product-operation tasks only:
+Groq also powers Product Intelligence:
 
 1. Translate a short natural-language request into one proposal from a fixed allowlist of extension setting changes.
 2. Explain a small, redacted technical status snapshot to help diagnose backend/database/sync/AI health.
 
-It does not coach users, classify pages, build routines or infer life activities. The model cannot execute tools or make changes. The API validates a strict JSON result, and the extension independently validates and requires explicit confirmation before applying a local setting change.
+Product Intelligence does not coach users, classify pages, build routines or infer life activities. The model cannot execute tools or make changes. The API validates a strict JSON result, and the extension independently validates and requires explicit confirmation before applying a local setting change.
 
-The extension sends only the command text typed on the Product Intelligence page, or the redacted diagnostic schema. It does not send browsing history, page text, URLs, user notes, raw logs, credentials or private messages.
+The extension never stores either provider's API keys. The adult Customer/account owner administers the provider accounts and remains responsible for applicable privacy and legal obligations. End-user installations are not required to sign in to provider dashboards. Every hosted-AI request still requires current AURÉVA consent and authenticated installation access.
 
-The adult Customer/account owner must enable `AUREVA_PRODUCT_INTELLIGENCE_ENABLED`, keep the key in the private server environment, and set the account-owner approval flag. End-user installations do not need an 18+ allowlist. Every request still requires an authenticated installation and current AURÉVA consent. The Customer remains responsible for applicable privacy and legal obligations for younger end users. The default is disabled. A Groq account key must never be put in extension JS or the repository.
+When `GROQ_AI_API_KEY` is absent, the backend reuses `GROQ_PRODUCT_API_KEY`. That means the automatic backup and Product Intelligence share the same Groq account and provider-level usage allowance.
+
+## Ollama — optional local or legacy provider
+
+Ollama remains supported by the backend for local development and the legacy hosted `AI_PROVIDER=cloud` mode. The public deployment should use Cloudflare-first routing rather than the paid `gemma4:31b` cloud model.
 
 ## Gemini — visual intelligence
 
@@ -27,4 +31,4 @@ Gemini remains a separate explicit image workflow for description, chart/diagram
 
 ## Verification
 
-A `/health` response proves service/configuration status only. Groq and Gemini backend route tests use mocked responses and do not prove real model quality, live API access, model availability, quota, latency or account eligibility. Run a real provider test from an authenticated installation with current AURÉVA consent after the adult Customer/account owner has configured the service.
+A `/health` response proves service/configuration status only. Provider-route tests use mocked responses and do not prove real model quality, live API access, model availability, quota, latency or account eligibility. Run a real provider test from an authenticated installation with current AURÉVA consent after the adult service owner has configured the service.

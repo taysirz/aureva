@@ -69,7 +69,7 @@ const settingGroupIds = {
   agent: ['agentEnabled','agentAutoFocus']
 };
 const settingGroupById = Object.fromEntries(Object.entries(settingGroupIds).flatMap(([group,ids])=>ids.map(id=>[id,group])));
-function hasCurrentDataConsent(state) { const dc = state?.profile?.dataCollection || {}; return Boolean(dc.enabled === true && dc.consentAt && Number(dc.consentVersion) === Number(window.AurevaData?.CONSENT_VERSION || 5)); }
+function hasCurrentDataConsent(state) { const dc = state?.profile?.dataCollection || {}; return Boolean(dc.enabled === true && dc.consentAt && Number(dc.consentVersion) === Number(window.AurevaData?.CONSENT_VERSION || 6)); }
 function markSettingsDirty(event) {
   const target = event?.target;
   if (!target) return;

@@ -44,13 +44,13 @@ async function waitForHealth(base, child){
     assert.equal(deniedStatus.available,false);
     const rejected=await fetch(`${base}/v1/visual-insight/visual-inspect`,{
       method:'POST',headers:{'Content-Type':'application/json','X-AUREVA-Install-Id':allowed},
-      body:JSON.stringify({dataConsentVersion:5,dataConsentAt:new Date().toISOString(),task:'describe',image:{mimeType:'image/svg+xml',data:'PHN2Zz48L3N2Zz4='}})
+      body:JSON.stringify({dataConsentVersion:6,dataConsentAt:new Date().toISOString(),task:'describe',image:{mimeType:'image/svg+xml',data:'PHN2Zz48L3N2Zz4='}})
     });
     assert.equal(rejected.status,415,'Unsupported image types must be rejected before contacting Google');
     const validImage=Buffer.from([137,80,78,71,13,10,26,10,0]).toString('base64');
     const successful=await fetch(`${base}/v1/visual-insight/visual-inspect`,{
       method:'POST',headers:{'Content-Type':'application/json','X-AUREVA-Install-Id':allowed},
-      body:JSON.stringify({dataConsentVersion:5,dataConsentAt:new Date().toISOString(),task:'explain-diagram',image:{mimeType:'image/png',data:validImage}})
+      body:JSON.stringify({dataConsentVersion:6,dataConsentAt:new Date().toISOString(),task:'explain-diagram',image:{mimeType:'image/png',data:validImage}})
     });
     assert.equal(successful.status,200,'A valid, approved visual request should receive the mocked Gemini response');
     const successBody=await successful.json();
@@ -60,7 +60,7 @@ async function waitForHealth(base, child){
     assert.equal(successBody.storedByProvider,false);
     const deniedRequest=await fetch(`${base}/v1/visual-insight/visual-inspect`,{
       method:'POST',headers:{'Content-Type':'application/json','X-AUREVA-Install-Id':'223e4567-e89b-12d3-a456-426614174000'},
-      body:JSON.stringify({dataConsentVersion:5,dataConsentAt:new Date().toISOString(),task:'describe',image:{mimeType:'image/png',data:'iVBORw0KGgoA'}})
+      body:JSON.stringify({dataConsentVersion:6,dataConsentAt:new Date().toISOString(),task:'describe',image:{mimeType:'image/png',data:'iVBORw0KGgoA'}})
     });
     assert.equal(deniedRequest.status,403,'Installations outside the adult allowlist must be blocked');
     console.log('PASS  AURÉVA Visual Insight route smoke test: admin-approved adult allowlist, unapproved installation denial, unsupported MIME rejection, and successful mocked visual-image interaction');
