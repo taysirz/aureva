@@ -28,7 +28,7 @@ global.fetch = async (input, init = {}) => {
       return new Response(JSON.stringify({ error: { message: 'Invalid mock Groq key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     }
     const requestPayload = JSON.parse(init.body || '{}');
-    if (requestPayload.reasoning_effort !== 'low' || requestPayload.reasoning_format !== 'hidden') {
+    if (requestPayload.reasoning_effort !== 'low' || requestPayload.include_reasoning !== false || Object.hasOwn(requestPayload, 'reasoning_format')) {
       return new Response(JSON.stringify({ error: { message: 'GPT-OSS reasoning settings are required for the Groq compatibility test.' } }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     return new Response(JSON.stringify({
