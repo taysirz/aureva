@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const mode = 'hosted'; // 'local' only for development.
-  const apiBaseUrl = '';
+  const apiBaseUrl = 'https://aureva-api-og1y.onrender.com';
   const localDefault = 'http://127.0.0.1:8787';
   const cleanUrl = apiBaseUrl.trim().replace(/\/$/, '');
   const configured = mode === 'local' || /^https:\/\//i.test(cleanUrl);
