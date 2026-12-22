@@ -9,6 +9,8 @@ global.fetch = async (input, init = {}) => {
     if (authorization !== `Bearer ${process.env.MOCK_CLOUDFLARE_TOKEN}`) {
       return new Response(JSON.stringify({ success: false, errors: [{ code: 10000, message: 'Invalid mock Cloudflare token.' }] }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     }
+    const requestPayload = JSON.parse(init.body || '{}');
+    if (Number(requestPayload.max_tokens) < 512) throw new Error('Cloudflare GPT-OSS request must reserve enough completion tokens for a final answer.');
     const status = Number(process.env.MOCK_CLOUDFLARE_STATUS || 200);
     if (status !== 200) {
       return new Response(JSON.stringify({
@@ -18,12 +20,16 @@ global.fetch = async (input, init = {}) => {
     }
     return new Response(JSON.stringify({
       model: '@cf/openai/gpt-oss-20b',
-      choices: [{ message: { role: 'assistant', content: 'AURÉVA AI is responding through Cloudflare.' } }]
+      choices: [{ message: { role: 'assistant', content: [{ type: 'text', text: 'AURÉVA AI is responding through Cloudflare.' }] } }]
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
   if (url.startsWith('https://api.groq.com/openai/v1/chat/completions')) {
     if (authorization !== `Bearer ${process.env.MOCK_GROQ_KEY}`) {
       return new Response(JSON.stringify({ error: { message: 'Invalid mock Groq key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    }
+    const requestPayload = JSON.parse(init.body || '{}');
+    if (requestPayload.reasoning_effort !== 'low' || requestPayload.reasoning_format !== 'hidden') {
+      return new Response(JSON.stringify({ error: { message: 'GPT-OSS reasoning settings are required for the Groq compatibility test.' } }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
     return new Response(JSON.stringify({
       model: 'openai/gpt-oss-20b',
