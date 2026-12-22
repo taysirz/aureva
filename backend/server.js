@@ -482,10 +482,12 @@ async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
     throw new AIRequestError('The Groq fallback is enabled but no adult-managed Groq API key is configured.', 503);
   }
   const requestedTokenLimit = Number(settings.num_predict);
-  // GPT-OSS spends part of its completion budget on reasoning. Very small legacy
-  // limits (for example 100 tokens on the connection test) can leave no final answer.
-  const minimumTokenLimit = isCloudflare ? 512 : (settings.format === 'json' ? 512 : 256);
-  const tokenLimit = Math.max(minimumTokenLimit, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
+  const isGPTOSS = model.toLowerCase().includes('gpt-oss-');
+  // GPT-OSS spends completion tokens on reasoning before visible text. Cloudflare
+  // may finish at the token limit with content=null; reserve 1,024 tokens so a
+  // useful final answer can be generated even when legacy callers request 100-500.
+  const minimumTokenLimit = isGPTOSS ? 1024 : (settings.format === 'json' ? 512 : 256);
+  const tokenLimit = isGPTOSS ? 1024 : Math.max(minimumTokenLimit, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
   const isGroqGPTOSS = !isCloudflare && model.toLowerCase().startsWith('openai/gpt-oss-');
   let outboundMessages = messages;
   if (!isCloudflare && settings.format === 'json') {
