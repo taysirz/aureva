@@ -10,7 +10,7 @@ global.fetch = async (input, init = {}) => {
       return new Response(JSON.stringify({ success: false, errors: [{ code: 10000, message: 'Invalid mock Cloudflare token.' }] }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     }
     const requestPayload = JSON.parse(init.body || '{}');
-    if (Number(requestPayload.max_tokens) < 512) throw new Error('Cloudflare GPT-OSS request must reserve enough completion tokens for a final answer.');
+    if (Number(requestPayload.max_tokens) < 1024) throw new Error('Cloudflare GPT-OSS request must reserve enough completion tokens for a final answer.');
     const status = Number(process.env.MOCK_CLOUDFLARE_STATUS || 200);
     if (status !== 200) {
       return new Response(JSON.stringify({
