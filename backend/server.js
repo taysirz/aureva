@@ -449,7 +449,7 @@ function isComplexCoachRequest(prompt, context, mode) {
   if (mode === 'rewards') return true;
   const text = String(prompt || '').trim();
   if (text.length >= 420) return true;
-  if (/\\b(analy[sz]e|analysis|compare|detailed|step[- ]by[- ]step|strategy|long[- ]term|weekly|monthly|review|evaluate|break down|troubleshoot|debug|create a plan)\\b/i.test(text)) return true;
+  if (/\b(analy[sz]e|analysis|compare|detailed|step[- ]by[- ]step|strategy|long[- ]term|weekly|monthly|review|evaluate|break down|troubleshoot|debug|create a plan)\b/i.test(text)) return true;
   try { return JSON.stringify(context && typeof context === 'object' ? context : {}).length >= 1400; }
   catch { return false; }
 }
