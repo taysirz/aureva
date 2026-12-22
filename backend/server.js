@@ -503,7 +503,7 @@ async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
     temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25,
     stream: false,
     ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit }),
-    ...(isGroqGPTOSS ? { reasoning_effort: 'low', reasoning_format: 'hidden' } : {})
+    ...(isGroqGPTOSS ? { reasoning_effort: 'low', include_reasoning: false } : {})
   };
   if (settings.format === 'json') payload.response_format = { type: 'json_object' };
   const endpoint = isCloudflare
