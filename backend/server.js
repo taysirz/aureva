@@ -470,87 +470,115 @@ function runLocalAIQueued(task) {
     } else localAIWaiters.push(run);
   });
 }
+function providerMessageText(content) {
+  if (typeof content === 'string') return content.trim();
+  if (Array.isArray(content)) return content.map(part => typeof part === 'string' ? part : (typeof part?.text === 'string' ? part.text : typeof part?.content === 'string' ? part.content : '')).filter(Boolean).join('').trim();
+  return '';
+}
+function messagesToPrompt(messages, requireJson = false) {
+  const conversation = (Array.isArray(messages) ? messages : []).map(message => {
+    const role = String(message?.role || 'user').toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 20) || 'USER';
+    const body = providerMessageText(message?.content) || (message?.content == null ? '' : String(message.content));
+    return role + ' MESSAGE:\n' + body;
+  }).filter(Boolean).join('\n\n');
+  const jsonInstruction = requireJson ? '\n\nOUTPUT FORMAT: Return exactly one valid JSON object. Do not use Markdown fences, explanations, or text outside the JSON object.' : '';
+  return conversation + jsonInstruction;
+}
+function extractCloudflareResponsesText(data) {
+  const response = data?.result && !data?.output && !data?.output_text ? data.result : data;
+  if (typeof response?.output_text === 'string' && response.output_text.trim()) return response.output_text.trim();
+  const parts = [];
+  for (const item of Array.isArray(response?.output) ? response.output : []) {
+    if (item?.type !== 'message' || (item.role && item.role !== 'assistant')) continue;
+    for (const part of Array.isArray(item.content) ? item.content : []) {
+      if (['output_text', 'text'].includes(String(part?.type || '')) && typeof part?.text === 'string') parts.push(part.text);
+    }
+  }
+  return parts.join('').trim();
+}
 async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
   const isCloudflare = provider === 'cloudflare';
   const label = isCloudflare ? 'Cloudflare Workers AI' : 'Groq';
   const apiKey = isCloudflare ? CLOUDFLARE_API_TOKEN : GROQ_AI_API_KEY;
   const model = isCloudflare ? CLOUDFLARE_AI_MODEL : GROQ_AI_MODEL;
-  if (isCloudflare && !cloudflareApiConfigured()) {
-    throw new AIRequestError('Cloudflare Workers AI is selected but CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is not configured.', 503);
-  }
-  if (!isCloudflare && !groqAIFallbackConfigured()) {
-    throw new AIRequestError('The Groq fallback is enabled but no adult-managed Groq API key is configured.', 503);
-  }
+  if (isCloudflare && !cloudflareApiConfigured()) throw new AIRequestError('Cloudflare Workers AI is selected but CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is not configured.', 503);
+  if (!isCloudflare && !groqAIFallbackConfigured()) throw new AIRequestError('The Groq fallback is enabled but no adult-managed Groq API key is configured.', 503);
   const requestedTokenLimit = Number(settings.num_predict);
   const isGPTOSS = model.toLowerCase().includes('gpt-oss-');
-  // GPT-OSS spends completion tokens on reasoning before visible text. Cloudflare
-  // may finish at the token limit with content=null; reserve 1,024 tokens so a
-  // useful final answer can be generated even when legacy callers request 100-500.
-  const minimumTokenLimit = isGPTOSS ? 1024 : (settings.format === 'json' ? 512 : 256);
-  const tokenLimit = isGPTOSS ? 1024 : Math.max(minimumTokenLimit, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
   const isGroqGPTOSS = !isCloudflare && model.toLowerCase().startsWith('openai/gpt-oss-');
-  let outboundMessages = messages;
-  if (!isCloudflare && settings.format === 'json') {
-    outboundMessages = messages.map(message => ({ ...message }));
-    const instruction = 'Output contract: Return exactly one valid JSON object. Do not include Markdown, code fences, commentary, or text outside the JSON object.';
-    const systemIndex = outboundMessages.findIndex(message => message.role === 'system');
-    if (systemIndex >= 0) outboundMessages[systemIndex].content = `${String(outboundMessages[systemIndex].content || '')}\n\n${instruction}`;
-    else outboundMessages.unshift({ role: 'system', content: instruction });
+  const useCloudflareResponses = isCloudflare && model.toLowerCase().startsWith('@cf/openai/gpt-oss-');
+  const tokenLimit = isGPTOSS
+    ? Math.max(2048, Math.min(4096, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 2048))
+    : Math.max(settings.format === 'json' ? 512 : 256, Math.min(700, Number.isFinite(requestedTokenLimit) && requestedTokenLimit > 0 ? requestedTokenLimit : 500));
+  let endpoint;
+  let payload;
+  if (useCloudflareResponses) {
+    endpoint = 'https://api.cloudflare.com/client/v4/accounts/' + CLOUDFLARE_ACCOUNT_ID + '/ai/v1/responses';
+    payload = { model, input: messagesToPrompt(messages, settings.format === 'json'), reasoning: { effort: 'low' }, max_output_tokens: tokenLimit, stream: false };
+  } else if (isGroqGPTOSS) {
+    endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+    payload = {
+      model,
+      messages: [{ role: 'user', content: messagesToPrompt(messages, settings.format === 'json') }],
+      temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25,
+      stream: false, max_completion_tokens: tokenLimit, reasoning_effort: 'low', include_reasoning: false
+    };
+    if (settings.format === 'json') payload.response_format = { type: 'json_object' };
+  } else {
+    endpoint = isCloudflare ? 'https://api.cloudflare.com/client/v4/accounts/' + CLOUDFLARE_ACCOUNT_ID + '/ai/v1/chat/completions' : 'https://api.groq.com/openai/v1/chat/completions';
+    payload = { model, messages, temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25, stream: false, ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit }) };
+    if (settings.format === 'json') payload.response_format = { type: 'json_object' };
   }
-  const payload = {
-    model,
-    messages: outboundMessages,
-    temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25,
-    stream: false,
-    ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit }),
-    ...(isGroqGPTOSS ? { reasoning_effort: 'low', include_reasoning: false } : {})
-  };
-  if (settings.format === 'json') payload.response_format = { type: 'json_object' };
-  const endpoint = isCloudflare
-    ? `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`
-    : 'https://api.groq.com/openai/v1/chat/completions';
+  const fetchProvider = async body => fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(Math.max(10000, Math.min(95000, Number(settings.timeoutMs) || 60000)))
+  });
   let response;
-  try {
-    response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(Math.max(10000, Math.min(95000, Number(settings.timeoutMs) || 60000)))
-    });
-  } catch (error) {
+  try { response = await fetchProvider(payload); }
+  catch (error) {
     const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-    throw new AIRequestError(timedOut ? `${label} timed out.` : `Could not reach ${label}.`, timedOut ? 504 : 503, true);
+    throw new AIRequestError(timedOut ? label + ' timed out.' : 'Could not reach ' + label + '.', timedOut ? 504 : 503, true);
   }
-  const data = await response.json().catch(() => ({}));
+  let data = await response.json().catch(() => ({}));
+  if (isGroqGPTOSS && settings.format === 'json' && response.status === 400 && /failed to validate json|generated json/i.test(String(data?.error?.message || ''))) {
+    console.warn('[AURÉVA AI] Groq JSON validation rejected a generation; retrying once with prompt-enforced JSON.');
+    const retryPayload = { ...payload };
+    delete retryPayload.response_format;
+    retryPayload.messages = [{ role: 'user', content: messagesToPrompt(messages, true) + '\n\nRetry requirement: output a syntactically valid JSON object only.' }];
+    try { response = await fetchProvider(retryPayload); data = await response.json().catch(() => ({})); }
+    catch (error) {
+      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+      throw new AIRequestError(timedOut ? label + ' timed out.' : 'Could not reach ' + label + '.', timedOut ? 504 : 503, true);
+    }
+  }
   if (!response.ok) {
     const detail = String(data?.error?.message || data?.errors?.[0]?.message || data?.message || 'No provider detail supplied')
-      .replaceAll(apiKey, '[redacted credential]')
-      .replaceAll('\n', ' ').replaceAll('\r', ' ').replaceAll('\t', ' ').slice(0, 220);
-    console.warn(`[AURÉVA AI] ${label} returned HTTP ${response.status}; model=${model}; detail=${detail}`);
-    throw new AIRequestError(`${label} returned HTTP ${response.status}: ${detail}`, response.status, [408, 429, 500, 502, 503, 504].includes(response.status));
+      .replaceAll(apiKey, '[redacted credential]').replaceAll('\n', ' ').replaceAll('\r', ' ').replaceAll('\t', ' ').slice(0, 220);
+    console.warn('[AURÉVA AI] ' + label + ' returned HTTP ' + response.status + '; model=' + model + '; detail=' + detail);
+    throw new AIRequestError(label + ' returned HTTP ' + response.status + ': ' + detail, response.status, [408, 429, 500, 502, 503, 504].includes(response.status));
   }
-  // Some compatible chat endpoints can return text as content parts rather than
-  // one string. Accept both forms, and tolerate a wrapped result envelope.
-  const completion = data?.choices?.[0] ? data : (isCloudflare && data?.result?.choices?.[0] ? data.result : data);
-  const assistantMessage = completion?.choices?.[0]?.message || {};
-  const rawContent = assistantMessage.content;
-  const textContent = typeof rawContent === 'string'
-    ? rawContent.trim()
-    : Array.isArray(rawContent)
-      ? rawContent.map(part => typeof part === 'string' ? part : (typeof part?.text === 'string' ? part.text : typeof part?.content === 'string' ? part.content : '')).filter(Boolean).join('').trim()
-      : typeof assistantMessage.output_text === 'string' ? assistantMessage.output_text.trim()
-        : typeof completion?.output_text === 'string' ? completion.output_text.trim() : '';
+  let textContent = '';
+  let returnedModel = model;
+  if (useCloudflareResponses) {
+    textContent = extractCloudflareResponsesText(data);
+    returnedModel = String(data?.model || data?.result?.model || model);
+  } else {
+    const completion = data?.choices?.[0] ? data : (isCloudflare && data?.result?.choices?.[0] ? data.result : data);
+    const assistantMessage = completion?.choices?.[0]?.message || {};
+    textContent = providerMessageText(assistantMessage.content) || (typeof assistantMessage.output_text === 'string' ? assistantMessage.output_text.trim() : '') || (typeof completion?.output_text === 'string' ? completion.output_text.trim() : '');
+    returnedModel = String(completion.model || data.model || model);
+    if (!textContent) {
+      const choice = completion?.choices?.[0] || {};
+      console.warn('[AURÉVA AI] ' + label + ' returned no assistant text; responseKeys=' + Object.keys(completion || {}).sort().join(',').slice(0,160) + '; choiceKeys=' + Object.keys(choice).sort().join(',').slice(0,120) + '; messageKeys=' + Object.keys(assistantMessage).sort().join(',').slice(0,120) + '; contentType=' + (Array.isArray(assistantMessage.content) ? 'array' : typeof assistantMessage.content) + '; finishReason=' + String(choice.finish_reason || 'unknown').slice(0,40));
+    }
+  }
   if (!textContent) {
-    const choice = completion?.choices?.[0] || {};
-    console.warn(`[AURÉVA AI] ${label} returned no assistant text; responseKeys=${Object.keys(completion || {}).sort().join(',').slice(0,160)}; choiceKeys=${Object.keys(choice).sort().join(',').slice(0,120)}; messageKeys=${Object.keys(assistantMessage).sort().join(',').slice(0,120)}; contentType=${Array.isArray(rawContent) ? 'array' : typeof rawContent}; finishReason=${String(choice.finish_reason || 'unknown').slice(0,40)}`);
-    throw new AIRequestError(`${label} returned an empty response.`, 502, isCloudflare);
+    console.warn('[AURÉVA AI] ' + label + ' returned no final assistant text; responseKeys=' + Object.keys(data || {}).sort().join(',').slice(0,180));
+    throw new AIRequestError(label + ' returned an empty response.', 502, isCloudflare);
   }
-  return {
-    model: String(completion.model || data.model || model).slice(0, 120),
-    message: { content: textContent },
-    _aurevaProvider: provider,
-    _aurevaCloudBackend: provider
-  };
+  return { model: returnedModel.slice(0, 120), message: { content: textContent }, _aurevaProvider: provider, _aurevaCloudBackend: provider };
 }
 function shouldFailOverFromCloudflare(error) {
   return [402, 408, 429, 500, 502, 503, 504].includes(Number(error?.status)) || error?.retryable === true;
