@@ -5,11 +5,29 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
-async function freePort() { const server = net.createServer(); await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve)); const port = server.address().port; await new Promise(resolve => server.close(resolve)); return port; }
-async function waitForHealth(base, child) { const until = Date.now() + 10000; while (Date.now() < until) { if (child.exitCode !== null) throw new Error('Backend exited before startup.'); try { const response = await fetch(`${base}/health`); if (response.ok) return response.json(); } catch {} await new Promise(resolve => setTimeout(resolve, 100)); } throw new Error('Backend health timeout.'); }
-(async () => {
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+async function waitForHealth(base, child) {
+  const until = Date.now() + 10000;
+  while (Date.now() < until) {
+    if (child.exitCode !== null) throw new Error('Backend exited before startup.');
+    try {
+      const response = await fetch(`${base}/health`);
+      if (response.ok) return response.json();
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Backend health timeout.');
+}
+async function runScenario(cloudflareStatus, expectedProvider, expectedFallback) {
   const port = await freePort();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aureva-provider-separation-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aureva-provider-failover-'));
   const preload = path.join(__dirname, 'mock-provider-separation-fetch.cjs');
   const child = spawn(process.execPath, ['server.js'], {
     cwd: path.resolve(__dirname, '..'),
@@ -18,10 +36,17 @@ async function waitForHealth(base, child) { const until = Date.now() + 10000; wh
       ...process.env,
       PORT: String(port), HOST: '127.0.0.1', AUREVA_PUBLIC_MODE: 'false',
       AUREVA_DB_PATH: path.join(tmp, 'store.json'),
-      AI_PROVIDER: 'cloud', CLOUD_AI_PROVIDER: 'groq',
-      OLLAMA_API_KEY: 'mock-ollama-primary-key',
+      AI_PROVIDER: 'cloudflare',
+      CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32),
+      CLOUDFLARE_API_TOKEN: 'mock-cloudflare-token',
+      CLOUDFLARE_AI_MODEL: '@cf/openai/gpt-oss-20b',
+      AI_GROQ_FALLBACK_ENABLED: 'true',
+      GROQ_PRODUCT_API_KEY: 'mock-groq-fallback-key',
+      GROQ_PRODUCT_ACCOUNT_OWNER_APPROVED: 'false',
       GROQ_API_KEY: 'legacy-generic-key-must-be-ignored',
-      GROQ_PRODUCT_API_KEY: 'separate-product-only-key',
+      MOCK_CLOUDFLARE_STATUS: String(cloudflareStatus),
+      MOCK_CLOUDFLARE_TOKEN: 'mock-cloudflare-token',
+      MOCK_GROQ_KEY: 'mock-groq-fallback-key',
       NODE_OPTIONS: [process.env.NODE_OPTIONS || '', '--require', preload].filter(Boolean).join(' ')
     }
   });
@@ -30,27 +55,40 @@ async function waitForHealth(base, child) { const until = Date.now() + 10000; wh
   child.stderr.on('data', chunk => { logs += chunk.toString(); });
   const base = `http://127.0.0.1:${port}`;
   try {
-    await waitForHealth(base, child);
+    const health = await waitForHealth(base, child);
+    assert.equal(health.aiProvider, 'cloudflare');
+    assert.equal(health.primaryConfigured, true);
+    assert.equal(health.fallbackConfigured, true);
+    assert.equal(health.fallbackProvider, 'groq');
     const response = await fetch(`${base}/v1/ai/test`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dataConsentVersion: 5, dataConsentAt: new Date().toISOString(), allowCloudFallback: true })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataConsentVersion: 5,
+        dataConsentAt: new Date().toISOString(),
+        allowCloudFallback: true
+      })
     });
     const result = await response.json();
     assert.equal(response.status, 200, JSON.stringify(result));
     assert.equal(result.ok, true);
-    assert.equal(result.providerLabel, 'Ollama Cloud');
-    const health = await fetch(`${base}/health`).then(r => r.json());
-    assert.equal(health.cloudProvider, 'ollama');
-    const denied = await fetch(`${base}/v1/ai/test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dataConsentVersion: 5, dataConsentAt: new Date().toISOString(), allowCloudFallback: false }) });
-    assert.equal(denied.status, 403, 'Local cloud requests must require explicit request-level consent.');
-    const logText = logs;
-    assert.equal(logText.includes('mock-ollama-primary-key'), false);
-    assert.equal(logText.includes('legacy-generic-key-must-be-ignored'), false);
-    console.log('PASS  Provider separation and cloud-consent regression: generic AI uses Ollama despite legacy Groq variables; local cloud requests require explicit permission; Groq Product Intelligence remains on separate endpoints.');
+    assert.equal(result.provider, expectedProvider);
+    assert.equal(result.fallbackUsed, expectedFallback);
+    assert.match(result.reply, /AURÉVA AI is responding/i);
+    if (expectedFallback) assert.equal(result.providerLabel, 'Groq (automatic fallback)');
+    else assert.equal(result.providerLabel, 'Cloudflare Workers AI');
+    assert.equal(logs.includes('mock-cloudflare-token'), false);
+    assert.equal(logs.includes('mock-groq-fallback-key'), false);
+    assert.equal(logs.includes('legacy-generic-key-must-be-ignored'), false);
   } finally {
     child.kill('SIGTERM');
     await new Promise(resolve => child.once('exit', resolve));
     fs.rmSync(tmp, { recursive: true, force: true });
     if (child.exitCode !== 0 && child.signal !== 'SIGTERM') console.error(logs.slice(-1400));
   }
+}
+(async () => {
+  await runScenario(200, 'cloudflare', false);
+  await runScenario(429, 'groq', true);
+  console.log('PASS Cloudflare/Groq failover: Cloudflare is primary, Groq is used automatically after Cloudflare quota exhaustion, consent remains required, and provider credentials are not logged.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -3,13 +3,32 @@ const originalFetch = global.fetch.bind(global);
 global.__aurevaProviderCalls = [];
 global.fetch = async (input, init = {}) => {
   const url = String(input?.url || input);
-  if (url.startsWith('https://ollama.com/api/chat')) {
-    global.__aurevaProviderCalls.push({ provider: 'ollama', url, authorization: String(init.headers?.Authorization || init.headers?.authorization || '') });
-    return new Response(JSON.stringify({ model: 'test-ollama-cloud-model', message: { content: 'Greenhouse AI is responding.' } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const headers = init.headers || {};
+  const authorization = String(headers.Authorization || headers.authorization || '');
+  if (url.startsWith('https://api.cloudflare.com/client/v4/accounts/') && url.includes('/ai/v1/chat/completions')) {
+    if (authorization !== `Bearer ${process.env.MOCK_CLOUDFLARE_TOKEN}`) {
+      return new Response(JSON.stringify({ success: false, errors: [{ code: 10000, message: 'Invalid mock Cloudflare token.' }] }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    }
+    const status = Number(process.env.MOCK_CLOUDFLARE_STATUS || 200);
+    if (status !== 200) {
+      return new Response(JSON.stringify({
+        success: false,
+        errors: [{ code: 3036, message: 'You have used up your daily free allocation of 10,000 neurons.' }]
+      }), { status, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      model: '@cf/openai/gpt-oss-20b',
+      choices: [{ message: { role: 'assistant', content: 'AURÉVA AI is responding through Cloudflare.' } }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
-  if (url.startsWith('https://api.groq.com/')) {
-    global.__aurevaProviderCalls.push({ provider: 'groq', url });
-    return new Response(JSON.stringify({ error: { message: 'Unexpected generic Groq call in provider-separation test.' } }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+  if (url.startsWith('https://api.groq.com/openai/v1/chat/completions')) {
+    if (authorization !== `Bearer ${process.env.MOCK_GROQ_KEY}`) {
+      return new Response(JSON.stringify({ error: { message: 'Invalid mock Groq key.' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      model: 'openai/gpt-oss-20b',
+      choices: [{ message: { role: 'assistant', content: 'AURÉVA AI is responding through Groq.' } }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
   return originalFetch(input, init);
 };

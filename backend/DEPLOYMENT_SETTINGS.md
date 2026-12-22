@@ -30,6 +30,30 @@ AUREVA_PUBLIC_AI_PER_DAY_LIMIT=80
 
 Match the database SSL setting to the hosting provider. Keep signing and owner secrets private and stable.
 
+## Hosted AI with automatic fallback
+
+For a Cloudflare-first public deployment, add these private service environment variables:
+
+```ini
+AI_PROVIDER=cloudflare
+CLOUDFLARE_ACCOUNT_ID=<32-character-cloudflare-account-id>
+CLOUDFLARE_API_TOKEN=<private-workers-ai-api-token>
+CLOUDFLARE_AI_MODEL=@cf/openai/gpt-oss-20b
+AI_GROQ_FALLBACK_ENABLED=true
+GROQ_AI_MODEL=openai/gpt-oss-20b
+```
+
+The Cloudflare token should have Workers AI access. The Groq fallback key is read from
+`GROQ_AI_API_KEY`; when absent, the backend reuses the existing `GROQ_PRODUCT_API_KEY`.
+This avoids requiring a second Groq key but means main-AI fallback and Product Intelligence
+share the same Groq account limits.
+
+Cloudflare daily-allocation exhaustion (HTTP 429), billing exhaustion (HTTP 402), capacity
+errors, timeouts and transient 5xx/network failures automatically trigger one Groq attempt.
+Invalid Cloudflare credentials and invalid model/request errors do not silently fall back.
+On Cloudflare's Free plan, the daily Workers AI allocation is 10,000 Neurons; requests fail
+when exhausted. Avoid enabling paid overages unless the service owner explicitly chooses them.
+
 ## Account email
 
 ```ini

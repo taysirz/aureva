@@ -23,10 +23,17 @@ const configuredMaxJsonBytes = Number(process.env.AUREVA_MAX_JSON_BYTES || 8 * 1
 const MAX_BYTES = Number.isFinite(configuredMaxJsonBytes) ? Math.max(1024 * 1024, Math.min(16 * 1024 * 1024, Math.floor(configuredMaxJsonBytes))) : 8 * 1024 * 1024;
 const DATA_CONSENT_VERSION = 5;
 const OLLAMA_API_KEY = String(process.env.OLLAMA_API_KEY || '').trim();
-const AI_PROVIDER = ['local', 'cloud', 'hybrid'].includes(String(process.env.AI_PROVIDER || 'local').toLowerCase())
+const AI_PROVIDER = ['local', 'cloud', 'cloudflare', 'hybrid'].includes(String(process.env.AI_PROVIDER || 'local').toLowerCase())
   ? String(process.env.AI_PROVIDER || 'local').toLowerCase() : 'local';
-// Coaching/page-understanding cloud requests remain Ollama-owned. Groq is used only by the separate Product Intelligence routes below.
-const CLOUD_AI_PROVIDER = 'ollama';
+// Cloudflare Workers AI is the hosted primary when AI_PROVIDER=cloudflare.
+// Groq is the automatic backup for Cloudflare quota exhaustion and transient provider failures.
+const CLOUDFLARE_ACCOUNT_ID = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+const CLOUDFLARE_API_TOKEN = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+const CLOUDFLARE_AI_MODEL = String(process.env.CLOUDFLARE_AI_MODEL || '@cf/openai/gpt-oss-20b').trim().slice(0, 120) || '@cf/openai/gpt-oss-20b';
+const GROQ_AI_API_KEY = String(process.env.GROQ_AI_API_KEY || process.env.GROQ_PRODUCT_API_KEY || '').trim();
+const GROQ_AI_MODEL = String(process.env.GROQ_AI_MODEL || 'openai/gpt-oss-20b').trim().slice(0, 120) || 'openai/gpt-oss-20b';
+const GROQ_AI_FALLBACK_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.AI_GROQ_FALLBACK_ENABLED ?? 'true'));
+const CLOUD_AI_PROVIDER = AI_PROVIDER === 'cloudflare' ? 'cloudflare' : 'ollama';
 const LOCAL_OLLAMA_MODEL = String(process.env.LOCAL_OLLAMA_MODEL || 'qwen2.5:3b').trim().slice(0, 100) || 'qwen2.5:3b';
 // This service calls Ollama's hosted HTTPS API directly, which expects the hosted model ID
 // (for example, "gemma4:31b"). The ":cloud" suffix is for Ollama's local CLI/server.
@@ -94,9 +101,34 @@ function normaliseLocalOllamaUrl(raw) {
   } catch { return 'http://127.0.0.1:11434'; }
 }
 const LOCAL_OLLAMA_URL = normaliseLocalOllamaUrl(process.env.LOCAL_OLLAMA_URL);
-function cloudApiKeyConfigured() { const key = OLLAMA_API_KEY; return Boolean(key) && !/REPLACE_WITH|CHANGE_ME|YOUR_(?:PRIVATE_|API_KEY)|<[^>]+>/i.test(key); }
+function looksLikeConfiguredSecret(value) {
+  const key = String(value || '').trim();
+  return Boolean(key) && !/REPLACE_WITH|CHANGE_ME|YOUR_(?:PRIVATE_|API_KEY)|<[^>]+>/i.test(key);
+}
+function cloudApiKeyConfigured() { return looksLikeConfiguredSecret(OLLAMA_API_KEY); }
 function configuredCloudModel() { return OLLAMA_CLOUD_MODEL; }
 function cloudProviderLabel() { return 'Ollama Cloud'; }
+function cloudflareApiConfigured() {
+  return /^[a-f0-9]{32}$/i.test(CLOUDFLARE_ACCOUNT_ID) && looksLikeConfiguredSecret(CLOUDFLARE_API_TOKEN);
+}
+function groqAIFallbackConfigured() { return GROQ_AI_FALLBACK_ENABLED && looksLikeConfiguredSecret(GROQ_AI_API_KEY); }
+function aiProviderReadyFromConfig() {
+  if (AI_PROVIDER === 'cloud') return cloudApiKeyConfigured();
+  if (AI_PROVIDER === 'cloudflare') return cloudflareApiConfigured() || groqAIFallbackConfigured();
+  return !PUBLIC_MODE && Boolean(LOCAL_OLLAMA_MODEL);
+}
+function primaryAIReadyFromConfig() {
+  if (AI_PROVIDER === 'cloud') return cloudApiKeyConfigured();
+  if (AI_PROVIDER === 'cloudflare') return cloudflareApiConfigured();
+  return !PUBLIC_MODE && Boolean(LOCAL_OLLAMA_MODEL);
+}
+function aiProviderDisplayLabel(provider, fallbackUsed = false) {
+  const label = provider === 'cloudflare' ? 'Cloudflare Workers AI'
+    : provider === 'groq' ? 'Groq'
+    : provider === 'cloud' ? cloudProviderLabel()
+    : provider === 'local' ? 'Local Ollama' : 'AURÉVA Intelligence';
+  return fallbackUsed ? `${label} (automatic fallback)` : label;
+}
 function visualInsightConfigurationStatus() {
   if (!AUREVA_VISUAL_INSIGHT_ENABLED) return { enabled:false, configured:false, reason:'Gemini visual intelligence is disabled by the service administrator.' };
   if (!GEMINI_ADULT_ONLY || !GEMINI_ACCOUNT_OWNER_APPROVED) return { enabled:true, configured:false, reason:'Gemini requires an adult-only deployment and adult account-owner approval.' };
@@ -191,7 +223,8 @@ async function callVisualInsightProvider({ image, task, question }) {
   if (!result.summary) { const e = new Error('Gemini returned an empty visual summary. Please try again.'); e.status=502; throw e; }
   return { ...result, model:String(data.model || AUREVA_VISUAL_MODEL).slice(0,100), provider:'visual-insight', storedByProvider:false };
 }
-const COACH_MODEL = AI_PROVIDER === 'cloud' ? configuredCloudModel() : LOCAL_OLLAMA_MODEL;
+const COACH_MODEL = AI_PROVIDER === 'cloud' ? configuredCloudModel()
+  : AI_PROVIDER === 'cloudflare' ? CLOUDFLARE_AI_MODEL : LOCAL_OLLAMA_MODEL;
 const coachRequests = new Map();
 const classifyRequests = new Map();
 const publicAIUsage = new Map();
@@ -385,7 +418,6 @@ function sendAIError(res, error, fallback='AURÉVA Powerhouse could not complete
   return send(res, Number(error?.status) || 502, { ok:false, error:raw || fallback });
 }
 function isCloudFallbackAvailable() { return AI_CLOUD_FALLBACK_ENABLED && cloudApiKeyConfigured(); }
-function primaryAIReadyFromConfig() { return AI_PROVIDER === 'cloud' ? cloudApiKeyConfigured() : Boolean(LOCAL_OLLAMA_MODEL); }
 async function probeLocalOllama() {
   try {
     const response = await fetch(`${LOCAL_OLLAMA_URL}/api/tags`, { signal: AbortSignal.timeout(1400) });
@@ -421,7 +453,85 @@ function runLocalAIQueued(task) {
     } else localAIWaiters.push(run);
   });
 }
+async function callOpenAICompatibleProvider(provider, messages, settings = {}) {
+  const isCloudflare = provider === 'cloudflare';
+  const label = isCloudflare ? 'Cloudflare Workers AI' : 'Groq';
+  const apiKey = isCloudflare ? CLOUDFLARE_API_TOKEN : GROQ_AI_API_KEY;
+  const model = isCloudflare ? CLOUDFLARE_AI_MODEL : GROQ_AI_MODEL;
+  if (isCloudflare && !cloudflareApiConfigured()) {
+    throw new AIRequestError('Cloudflare Workers AI is selected but CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is not configured.', 503);
+  }
+  if (!isCloudflare && !groqAIFallbackConfigured()) {
+    throw new AIRequestError('The Groq fallback is enabled but no adult-managed Groq API key is configured.', 503);
+  }
+  const tokenLimit = Math.max(80, Math.min(700, Number(settings.num_predict) || 320));
+  const payload = {
+    model,
+    messages,
+    temperature: Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : 0.25,
+    stream: false,
+    ...(isCloudflare ? { max_tokens: tokenLimit } : { max_completion_tokens: tokenLimit })
+  };
+  if (settings.format === 'json') payload.response_format = { type: 'json_object' };
+  const endpoint = isCloudflare
+    ? `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`
+    : 'https://api.groq.com/openai/v1/chat/completions';
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(Math.max(10000, Math.min(95000, Number(settings.timeoutMs) || 60000)))
+    });
+  } catch (error) {
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    throw new AIRequestError(timedOut ? `${label} timed out.` : `Could not reach ${label}.`, timedOut ? 504 : 503, true);
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = String(data?.error?.message || data?.errors?.[0]?.message || data?.message || 'No provider detail supplied')
+      .replaceAll(apiKey, '[redacted credential]')
+      .replaceAll('\n', ' ').replaceAll('\r', ' ').replaceAll('\t', ' ').slice(0, 220);
+    console.warn(`[AURÉVA AI] ${label} returned HTTP ${response.status}; model=${model}; detail=${detail}`);
+    throw new AIRequestError(`${label} returned HTTP ${response.status}: ${detail}`, response.status, [408, 429, 500, 502, 503, 504].includes(response.status));
+  }
+  const content = data?.choices?.[0]?.message?.content;
+  if (typeof content !== 'string' || !content.trim()) {
+    throw new AIRequestError(`${label} returned an empty response.`, 502, isCloudflare);
+  }
+  return {
+    model: String(data.model || model).slice(0, 120),
+    message: { content },
+    _aurevaProvider: provider,
+    _aurevaCloudBackend: provider
+  };
+}
+function shouldFailOverFromCloudflare(error) {
+  return [402, 408, 429, 500, 502, 503, 504].includes(Number(error?.status)) || error?.retryable === true;
+}
+async function callCloudflareWithGroqFallback(messages, settings = {}) {
+  try {
+    return await callAIProvider('cloudflare', messages, settings);
+  } catch (primaryError) {
+    if (!shouldFailOverFromCloudflare(primaryError) || !groqAIFallbackConfigured()) throw primaryError;
+    console.warn(`[AURÉVA AI] Cloudflare Workers AI unavailable (HTTP ${Number(primaryError.status) || 'network'}); using Groq fallback.`);
+    try {
+      const fallback = await callAIProvider('groq', messages, settings);
+      fallback._aurevaFallbackUsed = true;
+      fallback._aurevaRoutingReason = 'cloudflare-quota-or-availability-fallback';
+      return fallback;
+    } catch (fallbackError) {
+      throw new AIRequestError(
+        `Cloudflare Workers AI failed (${primaryError.message}); Groq fallback also failed (${fallbackError.message}).`,
+        fallbackError.status || primaryError.status || 502
+      );
+    }
+  }
+}
+
 async function callAIProvider(provider, messages, settings={}) {
+  if (provider === 'cloudflare' || provider === 'groq') return callOpenAICompatibleProvider(provider, messages, settings);
   const isCloud = provider === 'cloud';
   const apiKey = OLLAMA_API_KEY;
   const model = isCloud ? configuredCloudModel() : LOCAL_OLLAMA_MODEL;
@@ -486,7 +596,11 @@ async function callAIProvider(provider, messages, settings={}) {
   return isCloud ? performCloudWithOneRetry() : runLocalAIQueued(performRequest);
 }
 async function callAIChat(messages, settings={}, allowCloudFallback=false) {
-  // Cloud processing requires either the verified public Setup consent or explicit local/hybrid request consent.
+  // Hosted processing requires the verified public Setup consent or explicit local/hybrid request consent.
+  if (AI_PROVIDER === 'cloudflare') {
+    if (!allowCloudFallback) throw new AIRequestError('This request has not consented to hosted AI processing. Review the AURÉVA data-sharing choice before continuing.', 403);
+    return callCloudflareWithGroqFallback(messages, settings);
+  }
   if (AI_PROVIDER === 'cloud') {
     if (!allowCloudFallback) throw new AIRequestError('This request has not consented to cloud AI processing. Confirm the request-level consent or switch AI_PROVIDER=local or hybrid.', 403);
     return callAIProvider('cloud', messages, settings);
@@ -946,26 +1060,33 @@ const server = http.createServer(async (req,res) => {
     let databaseHealthy = false;
     try { await store.ping(); databaseHealthy = true; } catch { databaseHealthy = false; }
     if (PUBLIC_MODE) {
-      const aiReady = AI_PROVIDER === 'cloud' && cloudApiKeyConfigured();
-      return send(res,200,{ok:true,ready:databaseHealthy && aiReady,service:'aureva-public-api',mode:'public',serviceMode:'public',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured:aiReady,primaryConfigured:aiReady,cloudProvider:CLOUD_AI_PROVIDER,cloudConfigured:cloudApiKeyConfigured(),visualInsight: { ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:true});
+      const primaryConfigured = primaryAIReadyFromConfig();
+      const fallbackConfigured = AI_PROVIDER === 'cloudflare' && groqAIFallbackConfigured();
+      const aiReady = primaryConfigured || fallbackConfigured;
+      return send(res,200,{ok:true,ready:databaseHealthy && aiReady,service:'aureva-public-api',mode:'public',serviceMode:'public',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured:aiReady,primaryConfigured,cloudProvider:CLOUD_AI_PROVIDER,cloudConfigured:AI_PROVIDER==='cloudflare'?cloudflareApiConfigured():cloudApiKeyConfigured(),fallbackProvider:AI_PROVIDER==='cloudflare'?'groq':null,fallbackEnabled:AI_PROVIDER==='cloudflare'&&GROQ_AI_FALLBACK_ENABLED,fallbackConfigured,visualInsight: { ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:true});
     }
     const local = await probeLocalOllama();
-    const primaryConfigured = AI_PROVIDER === 'cloud' ? cloudApiKeyConfigured() : (local.reachable && local.modelInstalled);
-    return send(res,200,{ok:true,ready:databaseHealthy && primaryConfigured,service:'aureva-local-api',mode:'development',serviceMode:'local',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured:primaryConfigured,primaryConfigured,aiModel:COACH_MODEL,localOllamaUrl:LOCAL_OLLAMA_URL,localOllamaModel:LOCAL_OLLAMA_MODEL,localOllamaReachable:local.reachable,localModelInstalled:local.modelInstalled,cloudProvider:CLOUD_AI_PROVIDER,cloudModel:configuredCloudModel(),cloudConfigured:cloudApiKeyConfigured(),cloudFallbackEnabled:isCloudFallbackAvailable(),visualInsight:{ ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:false});
+    const primaryConfigured = AI_PROVIDER === 'cloudflare' ? cloudflareApiConfigured()
+      : AI_PROVIDER === 'cloud' ? cloudApiKeyConfigured() : (local.reachable && local.modelInstalled);
+    const fallbackConfigured = AI_PROVIDER === 'cloudflare' && groqAIFallbackConfigured();
+    const aiConfigured = primaryConfigured || fallbackConfigured;
+    return send(res,200,{ok:true,ready:databaseHealthy && aiConfigured,service:'aureva-local-api',mode:'development',serviceMode:'local',release:'1.0.0',storage:store.backend,durableStorage:store.backend==='postgresql',databaseHealthy,aiProvider:AI_PROVIDER,aiConfigured,primaryConfigured,fallbackProvider:AI_PROVIDER==='cloudflare'?'groq':null,fallbackEnabled:AI_PROVIDER==='cloudflare'&&GROQ_AI_FALLBACK_ENABLED,fallbackConfigured,aiModel:COACH_MODEL,localOllamaUrl:LOCAL_OLLAMA_URL,localOllamaModel:LOCAL_OLLAMA_MODEL,localOllamaReachable:local.reachable,localModelInstalled:local.modelInstalled,cloudProvider:CLOUD_AI_PROVIDER,cloudModel:AI_PROVIDER==='cloudflare'?CLOUDFLARE_AI_MODEL:configuredCloudModel(),cloudConfigured:AI_PROVIDER==='cloudflare'?cloudflareApiConfigured():cloudApiKeyConfigured(),cloudFallbackEnabled:isCloudFallbackAvailable(),visualInsight:{ ...visualInsightConfigurationStatus(), adultAllowlistCount:GEMINI_ALLOWED_INSTALL_IDS.size, model:AUREVA_VISUAL_MODEL },productIntelligence:{...productIntelligenceConfigurationStatus(),model:GROQ_PRODUCT_MODEL},requiresAccessToken:false});
   }
   if (req.method==='POST' && url.pathname==='/v1/ai/test') {
     try {
       const body=await readJson(req);
       if (!validDataConsent(body)) return send(res,403,{ok:false,error:'Your saved sync and hosted-AI choice is required for the real AI test.'});
       if (!await currentRequestConsent(req, body)) return send(res,403,{ok:false,error:'This installation has no active current data-sharing consent matching this request. Reopen Setup while sharing is enabled to reconnect AURÉVA AI.'});
-      if (AI_PROVIDER==='cloud' && !cloudApiKeyConfigured()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
+      if (!aiProviderReadyFromConfig()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
       const result=await callAIChat([
         {role:'system',content:'You are testing AURÉVA AI connectivity. Return one short plain-text sentence confirming you can respond. Do not add advice or a list.'},
         {role:'user',content:'Reply: AURÉVA AI is responding.'}
       ],{temperature:0.1,num_predict:100,timeoutMs:45000},cloudConsentForRequest(body));
       const reply=String(result.message?.content||'').trim().slice(0,220);
       if(!reply)return send(res,502,{ok:false,error:'The configured model returned an empty response.'});
-      return send(res,200,{ok:true,reply,model:result.model||COACH_MODEL,provider:result._aurevaProvider||AI_PROVIDER,providerLabel:result._aurevaCloudBackend==='cloud'?(cloudProviderLabel()):result._aurevaProvider==='local'?'Local Ollama':cloudProviderLabel()});
+      const provider = result._aurevaProvider || AI_PROVIDER;
+       const fallbackUsed = result._aurevaFallbackUsed === true;
+       return send(res,200,{ok:true,reply,model:result.model||COACH_MODEL,provider,providerLabel:aiProviderDisplayLabel(provider,fallbackUsed),fallbackUsed});
     } catch(err) { return sendAIError(res, err, 'AURÉVA Powerhouse could not complete its connection check.'); }
   }
   if (req.method==='POST' && url.pathname==='/v1/classify') {
@@ -998,8 +1119,8 @@ const server = http.createServer(async (req,res) => {
       const messages=[{role:'system',content:instructions},{role:'user',content:JSON.stringify(input)}];
       let result;
       if (PUBLIC_MODE) {
-        if (!cloudApiKeyConfigured()) return send(res,503,{ok:false,error:'Hosted AI is not configured on the AURÉVA service yet.'});
-        result=await callAIProvider('cloud',messages,{format:'json',temperature:0.1,num_predict:180,timeoutMs:45000});
+        if (!aiProviderReadyFromConfig()) return send(res,503,{ok:false,error:'Hosted AI is not configured on the AURÉVA service yet.'});
+        result=await callAIChat(messages,{format:'json',temperature:0.1,num_predict:180,timeoutMs:45000},cloudConsentForRequest(body));
       } else {
         // In local mode /v1/classify NEVER forwards page context to a cloud model.
         result=await callAIProvider('local',messages,{format:'json',temperature:0.1,num_predict:180,timeoutMs:45000});
@@ -1013,7 +1134,7 @@ const server = http.createServer(async (req,res) => {
       if (!parsed||!categories.has(parsed.category)||!pageKinds.has(parsed.pageKind)) return send(res,502,{ok:false,error:'Local page classifier response did not match the safe schema.'});
       const confidence=number(parsed.confidence,1);
       const rationale=String(parsed.rationale||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,120);
-      return send(res,200,{ok:true,category:parsed.category,confidence,pageKind:parsed.pageKind,topicHints:Array.isArray(parsed.topicHints)?[...new Set(parsed.topicHints.filter(x=>topics.has(x)))].slice(0,3):[],rationale,provider:PUBLIC_MODE?'cloud':'local',model:result.model||(PUBLIC_MODE?configuredCloudModel():LOCAL_OLLAMA_MODEL),cloudProvider:CLOUD_AI_PROVIDER});
+      return send(res,200,{ok:true,category:parsed.category,confidence,pageKind:parsed.pageKind,topicHints:Array.isArray(parsed.topicHints)?[...new Set(parsed.topicHints.filter(x=>topics.has(x)))].slice(0,3):[],rationale,provider:result._aurevaProvider||(PUBLIC_MODE?AI_PROVIDER:'local'),model:result.model||(PUBLIC_MODE?COACH_MODEL:LOCAL_OLLAMA_MODEL),cloudProvider:CLOUD_AI_PROVIDER,fallbackUsed:result._aurevaFallbackUsed===true});
     } catch (err) {
       return sendAIError(res, err, 'AURÉVA could not complete page understanding. Its local rule-based classification remains active.');
     }
@@ -1022,7 +1143,7 @@ const server = http.createServer(async (req,res) => {
     if (!PUBLIC_MODE && HOST !== '127.0.0.1' && HOST !== 'localhost' && process.env.AUREVA_ALLOW_REMOTE_COACH !== '1') return send(res,403,{ok:false,error:'AI planning is disabled on non-local server bindings.'});
     const origin = req.headers.origin || '';
     if (origin && !origin.startsWith('chrome-extension://')) return send(res,403,{ok:false,error:'AI plan requests are accepted from the extension only.'});
-    if (AI_PROVIDER === 'cloud' && !cloudApiKeyConfigured()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
+    if (!aiProviderReadyFromConfig()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
     const now=Date.now(), rateKey=`agent:${req.socket.remoteAddress || 'local'}`;
     const recent=(coachRequests.get(rateKey)||[]).filter(t=>now-t<60_000);
     if (recent.length>=4) return send(res,429,{ok:false,error:'The AI brain is rate-limited. Wait a moment before trying again.'});
@@ -1073,7 +1194,7 @@ const server = http.createServer(async (req,res) => {
     }
     const origin = req.headers.origin || '';
     if (origin && !origin.startsWith('chrome-extension://')) return send(res,403,{ok:false,error:'Agent requests are accepted from the extension only.'});
-    if (AI_PROVIDER === 'cloud' && !cloudApiKeyConfigured()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
+    if (!aiProviderReadyFromConfig()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
     const now=Date.now(), rateKey=`agent:${req.socket.remoteAddress || 'local'}`;
     const recent=(coachRequests.get(rateKey)||[]).filter(t=>now-t<60_000);
     if (recent.length>=4) return send(res,429,{ok:false,error:'The AI brain is rate-limited. Wait a moment before trying again.'});
@@ -1203,7 +1324,7 @@ const server = http.createServer(async (req,res) => {
     }
     const origin = req.headers.origin || '';
     if (origin && !origin.startsWith('chrome-extension://')) return send(res,403,{ok:false,error:'AI coaching requests are accepted from the extension only.'});
-    if (AI_PROVIDER === 'cloud' && !cloudApiKeyConfigured()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
+    if (!aiProviderReadyFromConfig()) return send(res,503,{ok:false,error:'AURÉVA Powerhouse has not been fully connected yet. Your garden, tracking, Focus and protection continue to work.'});
     const now=Date.now(), key=req.socket.remoteAddress || 'local';
     const recent=(coachRequests.get(key)||[]).filter(t=>now-t<60_000);
     if (recent.length>=8) return send(res,429,{ok:false,error:'That is plenty of AI requests for one minute. Please try again shortly.'});
