@@ -42,6 +42,7 @@ async function runScenario(cloudflareStatus, expectedProvider, expectedFallback)
       CLOUDFLARE_AI_MODEL: '@cf/openai/gpt-oss-20b',
       AI_GROQ_FALLBACK_ENABLED: 'true',
       GROQ_PRODUCT_API_KEY: 'mock-groq-fallback-key',
+      MOCK_GROQ_JSON_VALIDATION_ONCE: expectedFallback ? 'true' : 'false',
       GROQ_PRODUCT_ACCOUNT_OWNER_APPROVED: 'false',
       GROQ_AI_FALLBACK_OWNER_APPROVED: 'true',
       GROQ_API_KEY: 'legacy-generic-key-must-be-ignored',
@@ -78,6 +79,25 @@ async function runScenario(cloudflareStatus, expectedProvider, expectedFallback)
     assert.match(result.reply, /AURÉVA AI is responding/i);
     if (expectedFallback) assert.equal(result.providerLabel, 'Groq (automatic fallback)');
     else assert.equal(result.providerLabel, 'Cloudflare Workers AI');
+
+    const planResponse = await fetch(`${base}/v1/agent/plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dataConsentVersion: 6,
+        dataConsentAt: new Date().toISOString(),
+        allowCloudFallback: true,
+        snapshot: {},
+        tone: 'gentle'
+      })
+    });
+    const planResult = await planResponse.json();
+    assert.equal(planResponse.status, 200, JSON.stringify(planResult));
+    assert.equal(planResult.provider, expectedProvider);
+    assert.equal(planResult.plan.objectives.length, 3);
+    assert.equal(planResult.plan.focusMinutes, 25);
+    if (expectedFallback) assert.match(logs, /Groq JSON validation rejected a generation; retrying once/);
+
     assert.equal(logs.includes('mock-cloudflare-token'), false);
     assert.equal(logs.includes('mock-groq-fallback-key'), false);
     assert.equal(logs.includes('legacy-generic-key-must-be-ignored'), false);
